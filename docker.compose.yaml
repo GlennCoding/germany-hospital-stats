@@ -1,0 +1,12 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    ports:
+      - "8000:8000"
+    volumes: 
+      - .:/app # take all changes from lokal folder and map changes to running docker container
+      - /app/.venv # venv keeps build status
+    env_file:
+      - .env   
