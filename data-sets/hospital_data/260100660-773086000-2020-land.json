@@ -1,0 +1,276 @@
+{
+  "Datengestuetzte_Qualitaetssicherung": {
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xsi:noNamespaceSchemaLocation": "VA1d_Qb-2020_XML_Schema_C1.xsd",
+    "Berichtsjahr": "2020",
+    "IK": "260100660",
+    "Standortnummer": "773086000",
+    "Land": "SH",
+    "Dokumentationsraten": {
+      "Leistungsbereich_QSKH": [
+        {
+          "Kuerzel": "09/1",
+          "Bezeichnung": "Herzschrittmacher-Implantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "09/2",
+          "Bezeichnung": "Herzschrittmacher-Aggregatwechsel",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "09/3",
+          "Bezeichnung": "Herzschrittmacher-Revision/-Systemwechsel/-Explantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "09/4",
+          "Bezeichnung": "Implantierbare Defibrillatoren - Implantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "09/5",
+          "Bezeichnung": "Implantierbare Defibrillatoren - Aggregatwechsel",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "09/6",
+          "Bezeichnung": "Implantierbare Defibrillatoren – Revision/Systemwechsel/Explantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "10/2",
+          "Bezeichnung": "Karotis-Revaskularisation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "15/1",
+          "Bezeichnung": "Gynäkologische Operationen",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "16/1",
+          "Bezeichnung": "Geburtshilfe",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "17/1",
+          "Bezeichnung": "Hüftgelenknahe Femurfraktur",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "18/1",
+          "Bezeichnung": "Mammachirurgie",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "DEK",
+          "Bezeichnung": "Dekubitusprophylaxe",
+          "Fallzahl": "27",
+          "Dokumentationsrate": "100",
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "Die Dokumentationsrate wurde krankenhausbezogen berechnet."
+        },
+        {
+          "Kuerzel": "HEP",
+          "Bezeichnung": "Hüftendoprothesenversorgung",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HEP_IMP",
+          "Bezeichnung": "Zählleistungsbereich Hüftendoprothesenimplantation",
+          "Zaehlbereich_Von": "HEP",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HEP_WE",
+          "Bezeichnung": "Zählleistungsbereich Hüftendoprothesenwechsel und Komponentenwechsel",
+          "Zaehlbereich_Von": "HEP",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "KEP",
+          "Bezeichnung": "Knieendoprothesenversorgung",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "KEP_IMP",
+          "Bezeichnung": "Zählleistungsbereich Knieendoprothesenimplantation",
+          "Zaehlbereich_Von": "KEP",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "KEP_WE",
+          "Bezeichnung": "Zählleistungsbereich Knieendoprothesenwechsel und Komponentenwechsel",
+          "Zaehlbereich_Von": "KEP",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "NEO",
+          "Bezeichnung": "Neonatologie (sog. Neonatalerhebung)",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "PNEU",
+          "Bezeichnung": "Ambulant erworbene Pneumonie",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        }
+      ]
+    },
+    "Ergebnis": {
+      "Einzige_Auswertungseinheit": {
+        "QS-Ergebnis": [
+          {
+            "Kuerzel_Leistungsbereich": "DEK",
+            "Bezeichnung_Leistungsbereich": "Vorbeugung eines Druckgeschwürs (Dekubitus) durch pflegerische Maßnahmen",
+            "Ergebnis_ID": "52009",
+            "Bezeichnung_Ergebnis": "Verhältnis der tatsächlichen Anzahl zur vorher erwarteten Anzahl der Patientinnen und Patienten, bei denen während des Krankenhausaufenthalts an mindestens einer Stelle ein Druckgeschwür (Dekubitalulcus) entstanden ist (nicht berücksichtigt wurden Patientinnen und Patienten, bei denen durch Druck eine nicht wegdrückbare Rötung auf der Haut entstand, aber die Haut noch intakt war (Dekubitalulcera Grad/Kategorie 1); berücksichtigt wurden individuelle Risiken der Patientinnen und Patienten)",
+            "Art_des_Wertes": "QI",
+            "Bezug_zum_Verfahren": "QSKH",
+            "Fachlicher_Hinweis_IQTIG": "Eine Risikoadjustierung gleicht die unterschiedliche Patientenstruktur in verschiedenen Einrichtungen aus. Dies führt zu einem fairen Vergleich der verschiedenen Einrichtungen, da Patientinnen und Patienten individuelle Risikofaktoren aufweisen (wie zum Beispiel Begleiterkrankungen), die das Qualitätsergebnis systematisch beeinflussen, ohne dass einer Einrichtung die Verantwortung für z. B. daraus folgende häufigere Komplikationen zugeschrieben werden kann. Mit Hilfe der Risikoadjustierung kann das Qualitätsergebnis einer Einrichtung mit vielen Hochrisikofällen fairer mit dem Qualitätsergebnis einer Einrichtung mit vielen Niedrigrisikofällen statistisch verglichen werden. Nähere Informationen zu Referenzbereichen können unter folgendem Link entnommen werden: https://iqtig.org/dateien/dasiqtig/grundlagen/IQTIG_Methodische-Grundlagen-V1.1_barrierefrei_2019-04-15.pdf  Der Referenzbereich gibt an, bei welchen Ergebnissen von guter Versorgungsqualität einer Einrichtung ausgegangen werden kann, wobei Abweichungen möglich sind. Der Referenzbereich legt somit einen Maßstab für die Bewertung von Einrichtungen fest. Eine Einrichtung mit einem Ergebnis außerhalb des Referenzbereichs gilt zunächst als auffällig. Dies zieht üblicherweise eine Analyse mittels Strukturierten Dialogs nach sich. Es ist zu beachten, dass ein Qualitätsergebnis außerhalb des Referenzbereichs nicht gleichbedeutend ist mit einer mangelnden Qualität der Einrichtung in dem hier betrachteten Qualitätsaspekt. Die Abweichung kann z. B. auch auf eine fehlerhafte Dokumentation oder auf Einzelfälle zurückzuführen sein. Die Bewertung der Qualität wird im Rahmen des festgelegten Verfahrens im Strukturierten Dialog vorgenommen. Nähere Informationen zu Referenzbereichen können unter folgendem Link entnommen werden: https://iqtig.org/dateien/dasiqtig/grundlagen/IQTIG_Methodische-Grundlagen-V1.1_barrierefrei_2019-04-15.pdf  Das Qualitätsergebnis ist aufgrund von Anpassungen der Rechenregel oder Ein-bzw. Ausschlusskriterien der zu dokumentierenden Fälle in dem QS-Verfahren nur eingeschränkt mit den Vorjahresergebnissen vergleichbar. Nähere Informationen zu den vorgenommenen Anpassungen können der Beschreibung der Qualitätsindikatoren unter folgendem Link entnommen werden: https://iqtig.org/qs-verfahren/",
+            "Einheit": null,
+            "Bundesergebnis": "1,05",
+            "Vertrauensbereich_Bundesweit": {
+              "Vertrauensbereich_Untere_Grenze": "1,04",
+              "Vertrauensbereich_Obere_Grenze": "1,06"
+            },
+            "Rechnerisches_Ergebnis": "0",
+            "Vertrauensbereich_Krankenhaus": {
+              "Vertrauensbereich_Untere_Grenze": "0,00",
+              "Vertrauensbereich_Obere_Grenze": "1,54"
+            },
+            "Fallzahl": {
+              "Grundgesamtheit": "997",
+              "Beobachtete_Ereignisse": "0",
+              "Erwartete_Ereignisse": "2,48"
+            },
+            "Ergebnis_Bewertung": {
+              "Referenzbereich": "<= 2,32 (95. Perzentil)",
+              "Entwicklung_Ergebnis_zum_vorherigen_Berichtsjahr": "eingeschränkt/nicht vergleichbar",
+              "Qualitative_Bewertung_Berichtsjahr": "R10",
+              "Qualitative_Bewertung_Vergleich_vorheriges_Berichtsjahr": "unverändert"
+            }
+          },
+          {
+            "Kuerzel_Leistungsbereich": "DEK",
+            "Bezeichnung_Leistungsbereich": "Vorbeugung eines Druckgeschwürs (Dekubitus) durch pflegerische Maßnahmen",
+            "Ergebnis_ID": "52326",
+            "Bezeichnung_Ergebnis": "Patientinnen und Patienten, bei denen während des Krankenhausaufenthalts an mindestens einer Stelle ein Druckgeschwür (Dekubitalulcus) entstanden ist: Bei dem Druckgeschwür kam es zu einer Abschürfung, einer Blase, einem Hautverlust, von dem die Oberhaut und/oder die Lederhaut betroffen ist, oder einem nicht näher bezeichneten Hautverlust (Dekubitalulcus Grad/Kategorie 2)",
+            "Art_des_Wertes": "TKez",
+            "Bezug_zum_Verfahren": "QSKH",
+            "Fachlicher_Hinweis_IQTIG": "Kennzahlen stellen Qualität zwar dar, ihre Ergebnisse ermöglichen jedoch keine direkte Bewertung von Versorgungsqualität (mangels eines Referenzbereichs) und sie eignen sich auch nicht zu direkten Qualitätsvergleichen (mangels rechnerischer Adjustierung). Ihre Veröffentlichung geschieht jedoch meist in direktem Zusammenhang mit einem Qualitätsindikator, dessen Ergebnis durch die Kennzahlwerte noch ergänzt wird (kalkulatorische und ergänzende Kennzahlen). Sie tragen somit zu einer Erhöhung der Verständlichkeit der Qualitätsergebnisse bei. Die davon zu unterscheidenden Transparenzkennzahlen stellen Versorgungsaspekte dar, für die es keine Qualitätsindikatoren gibt, die aber dennoch zur Darstellung der Versorgungs-qualität von Bedeutung sind. Nähere Informationen zu Kennzahlen können unter folgendem Link entnommen werden: https://iqtig.org/dateien/berichte/2018/2018-03-22_IQTIG_Kez-Umsetzungskonzept.pdf  Das Qualitätsergebnis ist aufgrund von Anpassungen der Rechenregel oder Ein-bzw. Ausschlusskriterien der zu dokumentierenden Fälle in dem QS-Verfahren nur eingeschränkt mit den Vorjahresergebnissen vergleichbar. Nähere Informationen zu den vorgenommenen Anpassungen können der Beschreibung der Qualitätsindikatoren unter folgendem Link entnommen werden: https://iqtig.org/qs-verfahren/",
+            "Einheit": "%",
+            "Bundesergebnis": "0,33",
+            "Vertrauensbereich_Bundesweit": {
+              "Vertrauensbereich_Untere_Grenze": "0,33",
+              "Vertrauensbereich_Obere_Grenze": "0,33"
+            }
+          },
+          {
+            "Kuerzel_Leistungsbereich": "DEK",
+            "Bezeichnung_Leistungsbereich": "Vorbeugung eines Druckgeschwürs (Dekubitus) durch pflegerische Maßnahmen",
+            "Ergebnis_ID": "521801",
+            "Bezeichnung_Ergebnis": "Patientinnen und Patienten, bei denen während des Krankenhausaufenthalts an mindestens einer Stelle ein Druckgeschwür (Dekubitalulcus) entstanden ist: Bei dem Druckgeschwür kam es zu einem Verlust aller Hautschichten, wobei das unter der Haut liegende Gewebe bis zur darunterliegenden Faszie geschädigt wurde oder abgestorben ist (Dekubitalulcus Grad/Kategorie 3)",
+            "Art_des_Wertes": "TKez",
+            "Bezug_zum_Verfahren": "QSKH",
+            "Fachlicher_Hinweis_IQTIG": "Kennzahlen stellen Qualität zwar dar, ihre Ergebnisse ermöglichen jedoch keine direkte Bewertung von Versorgungsqualität (mangels eines Referenzbereichs) und sie eignen sich auch nicht zu direkten Qualitätsvergleichen (mangels rechnerischer Adjustierung). Ihre Veröffentlichung geschieht jedoch meist in direktem Zusammenhang mit einem Qualitätsindikator, dessen Ergebnis durch die Kennzahlwerte noch ergänzt wird (kalkulatorische und ergänzende Kennzahlen). Sie tragen somit zu einer Erhöhung der Verständlichkeit der Qualitätsergebnisse bei. Die davon zu unterscheidenden Transparenzkennzahlen stellen Versorgungsaspekte dar, für die es keine Qualitätsindikatoren gibt, die aber dennoch zur Darstellung der Versorgungs-qualität von Bedeutung sind. Nähere Informationen zu Kennzahlen können unter folgendem Link entnommen werden: https://iqtig.org/dateien/berichte/2018/2018-03-22_IQTIG_Kez-Umsetzungskonzept.pdf  Das Qualitätsergebnis ist aufgrund von Anpassungen der Rechenregel oder Ein-bzw. Ausschlusskriterien der zu dokumentierenden Fälle in dem QS-Verfahren nur eingeschränkt mit den Vorjahresergebnissen vergleichbar. Nähere Informationen zu den vorgenommenen Anpassungen können der Beschreibung der Qualitätsindikatoren unter folgendem Link entnommen werden: https://iqtig.org/qs-verfahren/",
+            "Einheit": "%",
+            "Bundesergebnis": "0,06",
+            "Vertrauensbereich_Bundesweit": {
+              "Vertrauensbereich_Untere_Grenze": "0,06",
+              "Vertrauensbereich_Obere_Grenze": "0,06"
+            }
+          },
+          {
+            "Kuerzel_Leistungsbereich": "DEK",
+            "Bezeichnung_Leistungsbereich": "Vorbeugung eines Druckgeschwürs (Dekubitus) durch pflegerische Maßnahmen",
+            "Ergebnis_ID": "52010",
+            "Bezeichnung_Ergebnis": "Patientinnen und Patienten, bei denen während des Krankenhausaufenthalts an mindestens einer Stelle ein Druckgeschwür (Dekubitalulcus) entstand: Das Druckgeschwür reichte bis auf die Muskeln, Knochen oder Gelenke und hatte ein Absterben von Muskeln, Knochen oder stützenden Strukturen (z. B. Sehnen oder Gelenkkapseln) zur Folge (Dekubitalulcus Grad/ Kategorie 4)",
+            "Art_des_Wertes": "QI",
+            "Bezug_zum_Verfahren": "QSKH",
+            "Fachlicher_Hinweis_IQTIG": "Der Referenzbereich gibt an, bei welchen Ergebnissen von guter Versorgungsqualität einer Einrichtung ausgegangen werden kann, wobei Abweichungen möglich sind. Der Referenzbereich legt somit einen Maßstab für die Bewertung von Einrichtungen fest. Eine Einrichtung mit einem Ergebnis außerhalb des Referenzbereichs gilt zunächst als auffällig. Dies zieht üblicherweise eine Analyse mittels Strukturierten Dialogs nach sich. Es ist zu beachten, dass ein Qualitätsergebnis außerhalb des Referenzbereichs nicht gleichbedeutend ist mit einer mangelnden Qualität der Einrichtung in dem hier betrachteten Qualitätsaspekt. Die Abweichung kann z. B. auch auf eine fehlerhafte Dokumentation oder auf Einzelfälle zurückzuführen sein. Die Bewertung der Qualität wird im Rahmen des festgelegten Verfahrens im Strukturierten Dialog vorgenommen. Nähere Informationen zu Referenzbereichen können unter folgendem Link entnommen werden: https://iqtig.org/dateien/dasiqtig/grundlagen/IQTIG_Methodische-Grundlagen-V1.1_barrierefrei_2019-04-15.pdf  Das Qualitätsergebnis ist aufgrund von Anpassungen der Rechenregel oder Ein-bzw. Ausschlusskriterien der zu dokumentierenden Fälle in dem QS-Verfahren nur eingeschränkt mit den Vorjahresergebnissen vergleichbar. Nähere Informationen zu den vorgenommenen Anpassungen können der Beschreibung der Qualitätsindikatoren unter folgendem Link entnommen werden: https://iqtig.org/qs-verfahren/",
+            "Einheit": "%",
+            "Bundesergebnis": "0",
+            "Vertrauensbereich_Bundesweit": {
+              "Vertrauensbereich_Untere_Grenze": "0",
+              "Vertrauensbereich_Obere_Grenze": "0"
+            },
+            "Rechnerisches_Ergebnis": "0",
+            "Vertrauensbereich_Krankenhaus": {
+              "Vertrauensbereich_Untere_Grenze": "0,00",
+              "Vertrauensbereich_Obere_Grenze": "0,37"
+            },
+            "Fallzahl": {
+              "Grundgesamtheit": "997",
+              "Beobachtete_Ereignisse": "0",
+              "Erwartete_Ereignisse": null
+            },
+            "Ergebnis_Bewertung": {
+              "Referenzbereich": "Sentinel Event",
+              "Entwicklung_Ergebnis_zum_vorherigen_Berichtsjahr": "eingeschränkt/nicht vergleichbar",
+              "Qualitative_Bewertung_Berichtsjahr": "R10",
+              "Qualitative_Bewertung_Vergleich_vorheriges_Berichtsjahr": "unverändert"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "Datengestuetzte_Qualitaetssicherung": {
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@xsi:noNamespaceSchemaLocation": "VA1d_Qb-2020_XML_Schema_C1.xsd",
+    "Berichtsjahr": "2020",
+    "IK": "260100034",
+    "Standortnummer": "771321000",
+    "Land": "SH",
+    "Dokumentationsraten": {
+      "Leistungsbereich_DeQS": [
+        {
+          "Kuerzel": "HCH",
+          "Bezeichnung": "Herzchirurgie",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HCH_AORT_KATH_ENDO",
+          "Bezeichnung": "Zählleistungsbereich Kathetergestützte endovaskuläre Aortenklappenimplantation",
+          "Zaehlbereich_Von": "HCH",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HCH_AORT_KATH_TRAPI",
+          "Bezeichnung": "Zählleistungsbereich Kathetergestützte transapikale Aortenklappenimplantation",
+          "Zaehlbereich_Von": "HCH",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HTXM",
+          "Bezeichnung": "Herztransplantationen und Herzunterstützungssysteme",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HTXM_MKU",
+          "Bezeichnung": "Zählleistungsbereich Herzunterstützungssysteme/Kunstherzen",
+          "Zaehlbereich_Von": "HTXM",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "HTXM_TX",
+          "Bezeichnung": "Zählleistungsbereich Herztransplantation",
+          "Zaehlbereich_Von": "HTXM",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "LLS",
+          "Bezeichnung": "Leberlebendspende",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "LTX",
+          "Bezeichnung": "Lebertransplantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "LUTX",
+          "Bezeichnung": "Lungen- und Herz-Lungentransplantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "NLS",
+          "Bezeichnung": "Nierenlebendspende",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "PCI_LKG",
+          "Bezeichnung": "Perkutane Koronarintervention und Koronarangiographie (LKG)",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        },
+        {
+          "Kuerzel": "PNTX",
+          "Bezeichnung": "Nieren- und Pankreas- (Nieren-) transplantation",
+          "Fallzahl": "0",
+          "Dokumentationsrate": null,
+          "Anzahl_Datensaetze_Standort": "0",
+          "Kommentar_Krankenhaus": "In diesem Leistungsbereich wurde keine dokumentationspflichtige Leistung erbracht."
+        }
+      ]
+    }
+  }
+}
