@@ -14,7 +14,7 @@ except ModuleNotFoundError:
     xmltodict = None
 
 
-DEFAULT_XML_NAME = "261320010-772894000-2022-xml.xml"
+DEFAULT_XML_NAME = "260100034-771321000-2020-das.xml"
 
 
 class InputReadError(Exception):
@@ -58,7 +58,9 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def convert_xml_to_json(input_path: Path, output_path: Path, compact: bool = False) -> None:
+def convert_xml_to_json(
+    input_path: Path, output_path: Path, compact: bool = False
+) -> None:
     if xmltodict is None:
         raise ModuleNotFoundError("xmltodict is not installed")
 
@@ -82,13 +84,17 @@ def convert_xml_to_json(input_path: Path, output_path: Path, compact: bool = Fal
             json.dump(parsed_data, json_file, **dump_kwargs)
             json_file.write("\n")
     except OSError as exc:
-        raise OutputWriteError(f"Could not write JSON output '{output_path}': {exc}") from exc
+        raise OutputWriteError(
+            f"Could not write JSON output '{output_path}': {exc}"
+        ) from exc
 
 
 def main() -> int:
     args = parse_args()
     input_path = args.input.expanduser()
-    output_path = args.output.expanduser() if args.output else input_path.with_suffix(".json")
+    output_path = (
+        args.output.expanduser() if args.output else input_path.with_suffix(".json")
+    )
 
     if not input_path.exists():
         print(f"Input file not found: {input_path}", file=sys.stderr)
@@ -107,7 +113,9 @@ def main() -> int:
         return 2
 
     try:
-        convert_xml_to_json(input_path=input_path, output_path=output_path, compact=args.compact)
+        convert_xml_to_json(
+            input_path=input_path, output_path=output_path, compact=args.compact
+        )
     except InputReadError as exc:
         print(exc, file=sys.stderr)
         return 5
