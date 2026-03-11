@@ -1,18 +1,20 @@
-from ingestion.types.entities import HospitalEntity
-from ingestion.types.source_models import Qualitaetsbericht
+from ingestion.types.entities import HospitalReportEntity
+from ingestion.types.source_models import HospitalReportDTO
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 
 
-def map_hospital_source_model_to_entity(
-    bericht: Qualitaetsbericht, year: int
-) -> HospitalEntity:
-    kontakt = bericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+def map_hospital_report_dto_to_entity(
+    bericht: HospitalReportDTO, year: int
+) -> HospitalReportEntity:
+    kontakt = (
+        bericht.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+    )
     phone = None
     if kontakt.Telefon:
         phone = f"{kontakt.Telefon.Vorwahl}{kontakt.Telefon.Rufnummer}"
 
-    return HospitalEntity(
+    return HospitalReportEntity(
         name=kontakt.Name,
         ik=kontakt.IK,
         year=year,
@@ -26,8 +28,8 @@ def map_hospital_source_model_to_entity(
     )
 
 
-def map_hospital_entity_to_db_models(
-    hospital: HospitalEntity,
+def map_hospital_report_entity_to_db_models(
+    hospital: HospitalReportEntity,
 ) -> tuple[Hospital, Hospital_Year]:
     hospital_model = Hospital(
         ik_number=hospital.ik,

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
 
-class HospitalEntity(BaseModel):
+class HospitalReportEntity(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     name: str

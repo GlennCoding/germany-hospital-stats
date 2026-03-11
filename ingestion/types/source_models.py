@@ -44,3 +44,9 @@ class Qualitaetsbericht(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     Krankenhaus: Krankenhaus
+
+
+class HospitalReportDTO(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    Qualitaetsbericht: Qualitaetsbericht
