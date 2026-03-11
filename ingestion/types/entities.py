@@ -1,0 +1,16 @@
+from pydantic import BaseModel, ConfigDict
+
+
+class HospitalEntity(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    ik: str
+    year: int
+    street: str
+    house_number: str
+    postal_code: str
+    town: str
+    phone_number: str
+    website_url: str
+    email: str
