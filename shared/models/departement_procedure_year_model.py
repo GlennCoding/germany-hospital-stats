@@ -1,7 +1,8 @@
 from shared.database import Base
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import ForeignKey
-from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy import ForeignKey
+from datetime import datetime
 
 
 class Department_Procedure_Year(Base):
@@ -11,4 +12,4 @@ class Department_Procedure_Year(Base):
     department_id:Mapped[int] = mapped_column(ForeignKey("departments.id"))
     procedure_id:Mapped[int] = mapped_column(ForeignKey("procedures.id"))
     case_count:Mapped[int] = mapped_column() # number of diagnoses
-    year:Mapped[DateTime] = mapped_column(unique=True)
+    year:Mapped[datetime] = mapped_column(unique=True)
