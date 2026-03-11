@@ -25,6 +25,8 @@ Hospital data-set type:
           - **Rufnummer**
         - **Email**
 
+- contained in file name: year
+
 Entity:
 - Hospital
   - name
