@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from pathlib import Path
 from fastapi.middleware.cors import CORSMiddleware
 import sys
+from fastapi import APIRouter
+
 
 
 ROOT_DIR = Path(__file__).parent.parent
@@ -23,6 +25,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+router = APIRouter()
+
+
+@router.get("/")
+def get_route():
+    return {"message": "Welcome to Backend"}
+
+
+app.include_router(router)
 
 
 if __name__ == "__main__":
