@@ -4,7 +4,9 @@ from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 
 
-def map_to_hospital(bericht: Qualitaetsbericht, year: int) -> HospitalEntity:
+def map_hospital_source_model_to_entity(
+    bericht: Qualitaetsbericht, year: int
+) -> HospitalEntity:
     kontakt = bericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
     phone = None
     if kontakt.Telefon:
@@ -24,7 +26,9 @@ def map_to_hospital(bericht: Qualitaetsbericht, year: int) -> HospitalEntity:
     )
 
 
-def map_to_db_models(hospital: HospitalEntity) -> tuple[Hospital, Hospital_Year]:
+def map_hospital_entity_to_db_models(
+    hospital: HospitalEntity,
+) -> tuple[Hospital, Hospital_Year]:
     hospital_model = Hospital(
         ik_number=hospital.ik,
     )
