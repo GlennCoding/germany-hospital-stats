@@ -5,11 +5,11 @@ services:
       dockerfile: backend/Dockerfile.dev
     ports:
       - "8000:8000"
-    volumes: 
+    volumes:
       - .:/app # take all changes from lokal folder and map changes to running docker container
       - /app/.venv # venv keeps build status
     env_file:
-      - .env   
+      - .env
   database:
     image: postgres:17-alpine
     environment:
@@ -17,6 +17,24 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: mydb
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data  
+      - postgres_data:/var/lib/postgresql/data
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "5050:80"
+    depends_on:
+      - database
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin 
+      - ./pgadmin-servers.json:/pgadmin4/servers.json  
+
+volumes:
+  postgres_data:
+  pgadmin_data:  
