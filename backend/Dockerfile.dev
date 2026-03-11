@@ -12,14 +12,16 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
 
 # route for venv
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv
-ENV PATH="/app/.venv/bin:${PATH}"
+ENV PATH=".venv/bin:${PATH}"
 
 # Copy dependencies
-COPY backend/pyproject.toml backend/uv.lock ./
+COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen 
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# route to root venv and start backend.main file, which is our application startpoin
+CMD ["/app/.venv/bin/uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
 
