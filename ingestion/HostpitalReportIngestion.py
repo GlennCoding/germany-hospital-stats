@@ -26,7 +26,7 @@ class HostpitalReportIngestion:
     def _load_json(self):
         try:
             with self.file.open() as f:
-                self.hospital_report_dto = json.load(f)
+                return json.load(f)
         except Exception as e:
             raise RuntimeError(f"Can't load JSON: {e}")
 
