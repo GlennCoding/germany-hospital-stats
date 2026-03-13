@@ -8,7 +8,7 @@ class HospitalReportEntity(BaseModel):
 
     name: str
     ik: str
-    year: date
+    year: int
     street: str
     house_number: str
     postal_code: str

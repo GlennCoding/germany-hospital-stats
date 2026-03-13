@@ -6,12 +6,10 @@ from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 
 
-def map_hospital_report_dto_to_entity(
-    hospital_report: HospitalReportDTO, year: int
+def map_hospital_report_dto_to_entity(hospital_report: HospitalReportDTO, year: int
 ) -> HospitalReportEntity:
-    h = (
-        hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
-    )
+    
+    h = hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
     phone = None
     if h.Telefon:
         phone = f"{h.Telefon.Vorwahl}{h.Telefon.Rufnummer}"
@@ -19,7 +17,7 @@ def map_hospital_report_dto_to_entity(
     return HospitalReportEntity(
         name=h.Name,
         ik=h.IK,
-        year=datetime(year, 1, 1),
+        year=year,
         street=h.Kontakt_Zugang.Strasse,
         house_number=h.Kontakt_Zugang.Hausnummer,
         postal_code=h.Kontakt_Zugang.Postleitzahl,
@@ -37,7 +35,6 @@ def map_hospital_report_entity_to_db_models(
         ik_number=h.ik,
     )
     hospital_year_model = Hospital_Year(
-        hospital_id=hospital_model.id,
         year=h.year,
         name=h.name,
         street=h.street,
