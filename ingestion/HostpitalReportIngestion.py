@@ -41,6 +41,8 @@ class HostpitalReportIngestion:
             hospital_entity
         )
         self.db.add(hospital_model)
+        self.db.flush()  # assign hospital_model.id before using it
+        hospital_year_model.hospital_id = hospital_model.id
         self.db.add(hospital_year_model)
         self.db.commit()
 
@@ -56,9 +58,14 @@ class HostpitalReportIngestion:
             print("Hospital ingestion failed", e)
 
 
-db = get_sync_db()
-try:
-    hospital_report_injection = HostpitalReportIngestion(FILE_PATH, db)
-    hospital_report_injection.start()
-finally:
-    db.close()
+def main() -> None:
+    db = get_sync_db()
+    try:
+        hospital_report_injection = HostpitalReportIngestion(FILE_PATH, db)
+        hospital_report_injection.start()
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    main()
