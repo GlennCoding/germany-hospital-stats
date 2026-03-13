@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -6,7 +8,7 @@ class HospitalReportEntity(BaseModel):
 
     name: str
     ik: str
-    year: int
+    year: date
     street: str
     house_number: str
     postal_code: str
