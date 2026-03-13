@@ -1,6 +1,19 @@
-# Setup
+# Run ingestions
 
-uv init (Only for new projects)
-uv sync
-uv add "fastapi[standard]"
-uv run fastapi run --reload hello.py --app app
+1. Start docker
+
+```bash
+docker compose up -d
+```
+
+2. Run migrations (optional)
+
+```bash
+alembic upgrade head
+```
+
+4. Run inegstion
+
+```bash
+python -m ingestion.HostpitalReportIngestion
+```
