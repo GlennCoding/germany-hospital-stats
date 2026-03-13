@@ -56,6 +56,9 @@ class HostpitalReportIngestion:
             print("Hospital ingestion failed", e)
 
 
-hospital_report_injection = HostpitalReportIngestion(FILE_PATH, get_sync_db())
-
-hospital_report_injection.start()
+db = get_sync_db()
+try:
+    hospital_report_injection = HostpitalReportIngestion(FILE_PATH, db)
+    hospital_report_injection.start()
+finally:
+    db.close()
