@@ -1,47 +1,51 @@
-from ingestion.types.entities import HospitalEntity
-from ingestion.types.source_models import Qualitaetsbericht
+from ingestion.types.entities import HospitalReportEntity
+from ingestion.types.hopsital_report_dto import HospitalReportDTO
+from datetime import datetime
+
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 
 
-def map_to_hospitals(bericht: Qualitaetsbericht, year: int) -> list[HospitalEntity]:
-    hospitals = []
-    for kontakt in bericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten:
-        phone = None
-        if kontakt.Telefon:
-            phone = f"{kontakt.Telefon.Vorwahl}{kontakt.Telefon.Rufnummer}"
+def map_hospital_report_dto_to_entity(
+    hospital_report: HospitalReportDTO, year: int
+) -> HospitalReportEntity:
 
-        hospitals.append(
-            HospitalEntity(
-                name=kontakt.Name,
-                ik=kontakt.IK,
-                year=year,
-                street=kontakt.Kontakt_Zugang.Strasse,
-                house_number=kontakt.Kontakt_Zugang.Hausnummer,
-                postal_code=kontakt.Kontakt_Zugang.Postleitzahl,
-                town=kontakt.Kontakt_Zugang.Ort,
-                phone_number=phone,
-                website_url=kontakt.Kontakt_Zugang.URL_Zugang,
-                email=kontakt.Email,
-            )
-        )
-    return hospitals
+    h = (
+        hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+    )
+    phone = None
+    if h.Telefon:
+        phone = f"{h.Telefon.Vorwahl}{h.Telefon.Rufnummer}"
+
+    return HospitalReportEntity(
+        name=h.Name,
+        ik=h.IK,
+        year=year,
+        street=h.Kontakt_Zugang.Strasse,
+        house_number=h.Kontakt_Zugang.Hausnummer,
+        postal_code=h.Kontakt_Zugang.Postleitzahl,
+        town=h.Kontakt_Zugang.Ort,
+        phone_number=phone,
+        website_url=h.Kontakt_Zugang.URL_Zugang,
+        email=h.Email,
+    )
 
 
-def map_to_db_models(hospital: HospitalEntity) -> tuple[Hospital, Hospital_Year]:
-    hospital_model = HospitalEntity(
-        ik=hospital.ik,
-        name=hospital.name,
-        street=hospital.street,
-        house_number=hospital.house_number,
-        postal_code=hospital.postal_code,
-        town=hospital.town,
-        phone_number=hospital.phone_number,
-        website_url=hospital.website_url,
-        email=hospital.email,
+def map_hospital_report_entity_to_db_models(
+    h: HospitalReportEntity,
+) -> tuple[Hospital, Hospital_Year]:
+    hospital_model = Hospital(
+        ik_number=h.ik,
     )
     hospital_year_model = Hospital_Year(
-        ik=hospital.ik,
-        year=hospital.year,
+        year=h.year,
+        name=h.name,
+        street=h.street,
+        house_number=h.house_number,
+        postal_code=h.postal_code,
+        town=h.town,
+        phone_number=h.phone_number,
+        website_url=h.website_url,
+        email=h.email,
     )
     return hospital_model, hospital_year_model

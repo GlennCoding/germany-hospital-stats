@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 
 from shared.config import settings
@@ -40,9 +40,5 @@ async def get_db(): # creates new sessison for each request : in each incoming r
             await session.close() #closes session in the end 
 
 
-def get_sync_db():
-    db = SyncSessionLocal()
-    try:
-        yield db
-    except Exception:
-        db.close
+def get_sync_db() -> Session:
+    return SyncSessionLocal()
