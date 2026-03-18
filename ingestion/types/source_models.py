@@ -18,7 +18,8 @@ class VerpflichtendeAngabe(BaseModel):
 class ProzedurenDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    Verpflichtende_Angabe: VerpflichtendeAngabe
+    Verpflichtende_Angabe: VerpflichtendeAngabe | None
+    
 
 
 class Hauptdiagnose(BaseModel):
@@ -32,16 +33,17 @@ class Hauptdiagnose(BaseModel):
 class HauptdiagnosenDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    Hauptdiagnose: list[Hauptdiagnose]
+    Keine_Erbracht : str | None = None
+    Hauptdiagnose: list[Hauptdiagnose] | None
 
 
 class OrganisationseinheitFachabteilung(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    Gliederungsnummer: str | None = None
-    Name: str | None = None
-    Prozeduren: ProzedurenDTO | None = None
-    Hauptdiagnosen: HauptdiagnosenDTO | None = None
+    Gliederungsnummer: str 
+    Name: str 
+    Prozeduren: ProzedurenDTO 
+    Hauptdiagnosen: HauptdiagnosenDTO  | None
 
 
 class OrganisationseinheitenFachabteilungen(BaseModel):
@@ -94,11 +96,12 @@ class Qualitaetsbericht(BaseModel):
 
     Krankenhaus: Krankenhaus
 
+    Organisationseinheiten_Fachabteilungen: OrganisationseinheitenFachabteilungen
+
+
 
 class HospitalReportDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     Qualitaetsbericht: Qualitaetsbericht
-    Organisationseinheiten_Fachabteilungen: (
-        OrganisationseinheitenFachabteilungen | None
-    ) = None
+
