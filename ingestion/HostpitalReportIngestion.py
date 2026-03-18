@@ -1,8 +1,9 @@
 import json
 from pathlib import Path
+import sys
 
 from sqlalchemy.orm import Session
-
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 
@@ -63,11 +64,12 @@ class HostpitalReportIngestion:
     def start(self):
         try:
             validated_hospital_dto = self._validate(self.hospital_report_dto)
-            hopsital_report_year = self._extract_year(self.file_name)
-            hospital_report_entity = map_hospital_report_dto_to_entity(
-                validated_hospital_dto, hopsital_report_year
-            )
-            self._ingest(hospital_report_entity)
+            print("Hospital Report DtO::::", validated_hospital_dto)
+            # hopsital_report_year = self._extract_year(self.file_name)
+            # hospital_report_entity = map_hospital_report_dto_to_entity(
+            #     validated_hospital_dto, hopsital_report_year
+            # )
+            # self._ingest(hospital_report_entity)
         except Exception as e:
             print("Hospital ingestion failed", e)
             self.db.rollback()
