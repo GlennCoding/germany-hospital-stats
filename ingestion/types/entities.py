@@ -3,6 +3,27 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict
 
 
+class Diagnosis(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    icd_code: str
+    case_amount: int
+
+
+class Procedure(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    ops_code: str
+    case_amount: int
+
+
+class Department(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    classification_number: str
+    name: str
+    diagnoses: list[Diagnosis]
+    procedures: list[Procedure]
+
+
 class HospitalReportEntity(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -16,3 +37,4 @@ class HospitalReportEntity(BaseModel):
     phone_number: str
     website_url: str
     email: str
+    departments: list[Department]

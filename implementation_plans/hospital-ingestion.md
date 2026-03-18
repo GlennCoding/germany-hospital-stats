@@ -33,12 +33,10 @@ Hospital data-set type:
           - Prozedur -> List[] of Objects
             - **OPS_301** -> string
             - **Anzahl** -> string?
-            - **Anzahl_Datenschutz** -> null?
       - Hauptdiagnosen
         - Hauptdiagnose -> List[] of Objects
           - **ICD_10** -> string
           - **Fallzahl** -> string?
-          - **Fallzahl_Datenschutz** -> null?
 
 - contained in file name: year
 
@@ -54,5 +52,21 @@ Entity:
   - phone_number
   - website_url
   - email
+  - departments -> List[Department]
+
+- Department
+  - classification_number
+  - name
+  - diagnoses -> List[Diagnosis]
+  - procedures -> List[Procedure]
+
+- Diagnosis
+  - icd_code
+  - case_amount
+
+- Procedure
+  - ops_code
+  - case_amount
+
 
 - Year information: Included in file name
