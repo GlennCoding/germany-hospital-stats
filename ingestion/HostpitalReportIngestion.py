@@ -3,6 +3,9 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from shared.models.hospital_model import Hospital
+from shared.models.hospital_year_model import Hospital_Year
+
 
 from ingestion.types.source_models import HospitalReportDTO
 from ingestion.utils.mappers import (
@@ -35,15 +38,26 @@ class HostpitalReportIngestion:
 
     def _extract_year(self, file_name: str) -> int:
         return int(file_name.split("-")[2])
+    
+    def _ingest_hospital(self, hospital_model:Hospital):
+        ""
+        self.db.add(hospital_model)
+        self.db.flush()
+
+
+    def _ingest_hospital_year(self, hospital_year_model:Hospital_Year, hospital_model_id:int):
+        ""
+        hospital_year_model.hospital_id = hospital_model_id
+        self.db.add(hospital_year_model)
+
 
     def _ingest(self, hospital_entity):
         hospital_model, hospital_year_model = map_hospital_report_entity_to_db_models(
             hospital_entity
         )
-        self.db.add(hospital_model)
-        self.db.flush()  # assign hospital_model.id before using it
-        hospital_year_model.hospital_id = hospital_model.id
-        self.db.add(hospital_year_model)
+        self._ingest_hospital(hospital_model=hospital_model)
+        self._ingest_hospital_year(hospital_year_model=hospital_year_model, hospital_model_id=hospital_model.id)
+
         self.db.commit()
 
     def start(self):
@@ -56,6 +70,7 @@ class HostpitalReportIngestion:
             self._ingest(hospital_report_entity)
         except Exception as e:
             print("Hospital ingestion failed", e)
+            self.db.rollback()
 
 
 def main() -> None:
