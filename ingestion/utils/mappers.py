@@ -1,15 +1,18 @@
 from ingestion.types.entities import HospitalReportEntity
-from ingestion.types.source_models import HospitalReportDTO
+from ingestion.types.hopsital_report_dto import HospitalReportDTO
 from datetime import datetime
 
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 
 
-def map_hospital_report_dto_to_entity(hospital_report: HospitalReportDTO, year: int
+def map_hospital_report_dto_to_entity(
+    hospital_report: HospitalReportDTO, year: int
 ) -> HospitalReportEntity:
-    
-    h = hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+
+    h = (
+        hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+    )
     phone = None
     if h.Telefon:
         phone = f"{h.Telefon.Vorwahl}{h.Telefon.Rufnummer}"
