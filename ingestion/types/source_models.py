@@ -6,35 +6,42 @@ class Prozedur(BaseModel):
 
     OPS_301: str
     Anzahl: str | None = None
-    Anzahl_Datenschutz: None = None
 
 
 class VerpflichtendeAngabe(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    Prozedur: list[Prozedur]
+    Prozedur: list[Prozedur] 
 
 
 class ProzedurenDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    Verpflichtende_Angabe: VerpflichtendeAngabe | None
+    Verpflichtende_Angabe: VerpflichtendeAngabe | None = None
+
     
+class EmptyProzedurenDTO(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    Keine_Erbracht : str | None = None
 
 
-class Hauptdiagnose(BaseModel):
+class HauptdiagnoseDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     ICD_10: str
     Fallzahl: str | None = None
-    Fallzahl_Datenschutz: None = None
 
 
 class HauptdiagnosenDTO(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    Hauptdiagnose: list[HauptdiagnoseDTO] | None = None
+
+
+class EmptyHauptdiagnosenDTO(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
     Keine_Erbracht : str | None = None
-    Hauptdiagnose: list[Hauptdiagnose] | None
 
 
 class OrganisationseinheitFachabteilung(BaseModel):
@@ -42,8 +49,8 @@ class OrganisationseinheitFachabteilung(BaseModel):
 
     Gliederungsnummer: str 
     Name: str 
-    Prozeduren: ProzedurenDTO 
-    Hauptdiagnosen: HauptdiagnosenDTO  | None
+    Prozeduren: ProzedurenDTO | EmptyProzedurenDTO
+    Hauptdiagnosen: HauptdiagnosenDTO  | EmptyHauptdiagnosenDTO
 
 
 class OrganisationseinheitenFachabteilungen(BaseModel):
