@@ -1,21 +1,52 @@
-from ingestion.types.entities import HospitalReportEntity
-from ingestion.types.hopsital_report_dto import HospitalReportDTO
-from datetime import datetime
-
+from ingestion.types.entities import HospitalReportEntity, Department as DepartmentEntity
+from ingestion.types.hopsital_report_dto import HospitalReportDTO, OrganisationseinheitFachabteilung
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
+from shared.models.department_model import Department
+from shared.models.department_year_model import Department_Year
+from shared.models.diagnosis_model import Diagnosis
+from shared.models.procedure_model import Procedure
+
+
+def _map_department(dept: OrganisationseinheitFachabteilung) -> DepartmentEntity:
+    from ingestion.types.entities import Diagnosis as DiagnosisEntity, Procedure as ProcedureEntity
+
+    diagnoses = []
+    hd = dept.Hauptdiagnosen
+    if hasattr(hd, "Hauptdiagnose") and hd.Hauptdiagnose:
+        for d in hd.Hauptdiagnose:
+            diagnoses.append(DiagnosisEntity(
+                icd_code=d.ICD_10,
+                case_amount=int(d.Fallzahl) if d.Fallzahl is not None else None,
+            ))
+
+    procedures = []
+    pz = dept.Prozeduren
+    if hasattr(pz, "Verpflichtende_Angabe") and pz.Verpflichtende_Angabe:
+        for p in pz.Verpflichtende_Angabe.Prozedur:
+            procedures.append(ProcedureEntity(
+                ops_code=p.OPS_301,
+                case_amount=int(p.Anzahl) if p.Anzahl is not None else None,
+            ))
+
+    return DepartmentEntity(
+        classification_number=dept.Gliederungsnummer,
+        name=dept.Name,
+        diagnoses=diagnoses,
+        procedures=procedures,
+    )
 
 
 def map_hospital_report_dto_to_entity(
     hospital_report: HospitalReportDTO, year: int
 ) -> HospitalReportEntity:
-
-    h = (
-        hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
-    )
+    h = hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
     phone = None
     if h.Telefon:
         phone = f"{h.Telefon.Vorwahl}{h.Telefon.Rufnummer}"
+
+    raw_depts = hospital_report.Qualitaetsbericht.Organisationseinheiten_Fachabteilungen.Organisationseinheit_Fachabteilung
+    departments = [_map_department(dept) for dept in raw_depts]
 
     return HospitalReportEntity(
         name=h.Name,
@@ -28,15 +59,15 @@ def map_hospital_report_dto_to_entity(
         phone_number=phone,
         website_url=h.Kontakt_Zugang.URL_Zugang,
         email=h.Email,
+        departments=departments,
     )
 
 
 def map_hospital_report_entity_to_db_models(
     h: HospitalReportEntity,
-) -> tuple[Hospital, Hospital_Year]:
-    hospital_model = Hospital(
-        ik_number=h.ik,
-    )
+) -> tuple[Hospital, Hospital_Year, list[tuple[Department, Department_Year, list[Diagnosis], list[Procedure]]]]:
+
+    hospital_model = Hospital(ik_number=h.ik)
     hospital_year_model = Hospital_Year(
         year=h.year,
         name=h.name,
@@ -48,4 +79,23 @@ def map_hospital_report_entity_to_db_models(
         website_url=h.website_url,
         email=h.email,
     )
-    return hospital_model, hospital_year_model
+
+    dept_tuples = []
+    for dept in h.departments:
+        department_model = Department(
+            name=dept.name,
+            classification_number=dept.classification_number,
+        )
+        department_year_model = Department_Year(year=h.year)
+
+        diagnosis_models = [
+            Diagnosis(icd_code=d.icd_code, case_amount=d.case_amount)
+            for d in dept.diagnoses
+        ]
+        procedure_models = [
+            Procedure(ops_code=p.ops_code, case_amount=p.case_amount)
+            for p in dept.procedures
+        ]
+        dept_tuples.append((department_model, department_year_model, diagnosis_models, procedure_models))
+
+    return hospital_model, hospital_year_model, dept_tuples

@@ -6,13 +6,13 @@ from pydantic import BaseModel, ConfigDict
 class Diagnosis(BaseModel):
     model_config = ConfigDict(frozen=True)
     icd_code: str
-    case_amount: int
+    case_amount: int | None
 
 
 class Procedure(BaseModel):
     model_config = ConfigDict(frozen=True)
     ops_code: str
-    case_amount: int
+    case_amount: int | None
 
 
 class Department(BaseModel):
