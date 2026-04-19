@@ -8,7 +8,7 @@ from shared.config import settings  # deine Settings
 from shared.database import Base  
 
 #import all db models
-from shared.models import departement_procedure_year_model
+from shared.models import department_procedure_year_model
 from shared.models import department_diagnosis_year_model
 from shared.models import department_model
 from shared.models import department_year_model
