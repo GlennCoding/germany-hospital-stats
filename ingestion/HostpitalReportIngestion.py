@@ -11,7 +11,9 @@ from shared.models.department_model import Department
 from shared.models.department_year_model import Department_Year
 from shared.models.procedure_model import Procedure
 from shared.models.diagnosis_model import Diagnosis
-from ingestion.types.entities import HospitalReportEntity
+from shared.models.department_procedure_year_model import Department_Procedure_Year
+from shared.models.department_diagnosis_year_model import Department_Diagnosis_Year
+
 
 
 from ingestion.types.hopsital_report_dto import HospitalReportDTO
@@ -111,15 +113,45 @@ class HostpitalReportIngestion:
         self.db.flush()
         return department_year_model
 
-    def _ingest_diagnoses(self, diagnoses: list[Diagnosis], department_year_id: int) -> None:
-        for diagnosis in diagnoses:
-            diagnosis.department_year_id = department_year_id
-            self.db.add(diagnosis)
+    def _ingest_diagnosis(self, diagnosis_model: Diagnosis) -> Diagnosis:
+        existing = (
+            self.db.query(Diagnosis)
+            .filter(Diagnosis.icd_code == diagnosis_model.icd_code)
+            .first()
+        )
+        if existing:
+            return existing
+        self.db.add(diagnosis_model)
+        self.db.flush()
+        return diagnosis_model
 
-    def _ingest_procedures(self, procedures: list[Procedure], department_year_id: int) -> None:
-        for procedure in procedures:
-            procedure.department_year_id = department_year_id
-            self.db.add(procedure)
+    def _ingest_diagnoses(self, diagnosis_pairs: list[tuple[Diagnosis, Department_Diagnosis_Year]], department_year_id: int) -> None:
+        for diagnosis_model, mapping in diagnosis_pairs:
+            diagnosis_model = self._ingest_diagnosis(diagnosis_model)
+            mapping.department_year_id = department_year_id
+            mapping.diagnosis_id = diagnosis_model.id
+            self.db.add(mapping)
+
+    def _ingest_procedure(self, procedure_model: Procedure) -> Procedure:
+        existing = (
+            self.db.query(Procedure)
+            .filter(Procedure.ops_code == procedure_model.ops_code)
+            .first()
+        )
+        if existing:
+            return existing
+        self.db.add(procedure_model)
+        self.db.flush()
+        return procedure_model
+
+
+    def _ingest_procedures(self, procedure_pairs: list[tuple[Procedure, Department_Procedure_Year]], department_year_id: int) -> None:
+        for procedure_model, mapping in procedure_pairs:
+            procedure_model = self._ingest_procedure(procedure_model)
+            mapping.department_year_id = department_year_id
+            mapping.procedure_id = procedure_model.id
+            self.db.add(mapping)
+
 
     def _ingest(self, hospital_entity):
         hospital_model, hospital_year_model, dept_tuples = map_hospital_report_entity_to_db_models(
@@ -129,11 +161,11 @@ class HostpitalReportIngestion:
         hospital_model = self._ingest_hospital(hospital_model)
         self._ingest_hospital_year(hospital_year_model, hospital_id=hospital_model.id)
 
-        for department_model, department_year_model, diagnosis_models, procedure_models in dept_tuples:
+        for department_model, department_year_model, diagnosis_pairs, procedure_pairs in dept_tuples:
             department_model = self._ingest_department(department_model, hospital_id=hospital_model.id)
             department_year_model = self._ingest_department_year(department_year_model, department_id=department_model.id)
-            self._ingest_diagnoses(diagnosis_models, department_year_id=department_year_model.id)
-            self._ingest_procedures(procedure_models, department_year_id=department_year_model.id)
+            self._ingest_diagnoses(diagnosis_pairs, department_year_id=department_year_model.id)
+            self._ingest_procedures(procedure_pairs, department_year_id=department_year_model.id)
 
         self.db.commit()
 
