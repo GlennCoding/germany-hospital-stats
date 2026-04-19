@@ -61,10 +61,22 @@ class HostpitalReportIngestion:
         self.db.flush()
         return hospital_model
 
-    def _ingest_hospital_year(self, hospital_year_model: Hospital_Year, hospital_id: int) -> None:
+    def _ingest_hospital_year(self, hospital_year_model: Hospital_Year, hospital_id: int) -> Hospital_Year | None:
+        existing = (
+            self.db.query(Hospital_Year)
+            .filter(
+                Hospital_Year.hospital_id == hospital_id,
+                Hospital_Year.year == hospital_year_model.year,
+            )
+            .first()
+        )
+        if existing:
+            print(f"Hospital_Year already exists: hospital_id={hospital_id}, year={hospital_year_model.year}")
+            return existing
         hospital_year_model.hospital_id = hospital_id
         self.db.add(hospital_year_model)
         self.db.flush()
+        return hospital_year_model
 
     def _ingest_department(self, department_model: Department, hospital_id: int) -> Department:
         existing = (
@@ -82,7 +94,18 @@ class HostpitalReportIngestion:
         self.db.flush()
         return department_model
 
-    def _ingest_department_year(self, department_year_model: Department_Year, department_id: int) -> Department_Year:
+    def _ingest_department_year(self, department_year_model: Department_Year, department_id: int) -> Department_Year | None:
+        existing = (
+            self.db.query(Department_Year)
+            .filter(
+                Department_Year.department_id == department_id,
+                Department_Year.year == department_year_model.year,
+            )
+            .first()
+        )
+        if existing:
+            print(f"Department_Year already exists: department_id={department_id}, year={department_year_model.year}")
+            return existing
         department_year_model.department_id = department_id
         self.db.add(department_year_model)
         self.db.flush()
