@@ -11,7 +11,7 @@ from shared.database import Base
 from shared.models import departement_procedure_year_model
 from shared.models import department_diagnosis_year_model
 from shared.models import department_model
-from shared.models import department_years_model
+from shared.models import department_year_model
 from shared.models import diagnosis_model
 from shared.models import diagnosis_term_model
 from shared.models import hospital_model

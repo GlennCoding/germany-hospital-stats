@@ -9,6 +9,6 @@ class Department_Year(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     department_id : Mapped[int] = mapped_column(ForeignKey("departments.id"))
-    year: Mapped[datetime] = mapped_column(unique=True)
+    year: Mapped[int] = mapped_column(unique=True)
 
     ### random funfacts 
