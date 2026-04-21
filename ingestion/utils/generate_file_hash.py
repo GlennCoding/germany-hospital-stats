@@ -1,4 +1,6 @@
 import hashlib
+from pathlib import Path
 
-def generate_file_hash(self) -> str:
-    return hashlib.sha256(self.file.read_bytes()).hexdigest()
+
+def generate_file_hash(file: Path) -> str:
+    return hashlib.sha256(file.read_bytes()).hexdigest()
