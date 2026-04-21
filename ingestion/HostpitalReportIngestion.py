@@ -282,38 +282,42 @@ class HostpitalReportIngestion:
 
 
     def start(self, max_retries: int = 3):
+        started_at = datetime.now(timezone.utc)
         file_hash = generate_file_hash(self.file)
+
+        try:
+            hospital_report_year = self._extract_year(self.file_name)
+            validated_hospital_dto = self._validate(self.hospital_report_dto)
+            hospital_report_entity = map_hospital_report_dto_to_entity(
+                validated_hospital_dto, hospital_report_year
+            )
+        except Exception as e:
+            finished_at = datetime.now(timezone.utc)
+            log_id = self._log(file_hash, IngestionStatus.ERROR, started_at, finished_at, year= hospital_report_year)
+            self._log_error(log_id, str(e))
+            return
 
         if self._already_ingested(file_hash):
             print(f"Skipping: {self.file_name}")
-            self._log(file_hash, IngestionStatus.SKIPPED, datetime.now(timezone.utc), datetime.now(timezone.utc))
+            self._log(file_hash, IngestionStatus.SKIPPED, started_at, datetime.now(timezone.utc), ik=hospital_report_entity.ik, year=hospital_report_year)
             return
 
-        started_at = datetime.now(timezone.utc)
         last_error = None
 
         for attempt in range(1, max_retries + 1):
             try:
-                validated_hospital_dto = self._validate(self.hospital_report_dto)
-                hopsital_report_year = self._extract_year(self.file_name)
-                hospital_report_entity = map_hospital_report_dto_to_entity(
-                    validated_hospital_dto, hopsital_report_year
-                )
                 dept_tuples = self._ingest(hospital_report_entity)
                 finished_at = datetime.now(timezone.utc)
                 self._log(file_hash, IngestionStatus.SUCCESS, started_at, finished_at, dept_tuples=dept_tuples, ik=hospital_report_entity.ik, year=hospital_report_entity.year)
                 return
-
             except Exception as e:
                 self.db.rollback()
                 last_error = e
                 print(f"Attempt {attempt}/{max_retries} failed: {e}")
 
-        # all tries failed
         finished_at = datetime.now(timezone.utc)
         log_id = self._log(file_hash, IngestionStatus.ERROR, started_at, finished_at)
         self._log_error(log_id, str(last_error))
-
 
 
 def main() -> None:
