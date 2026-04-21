@@ -12,10 +12,10 @@ def utcnow() -> datetime:
 
 
 class IngestionStatus(enum.Enum):
-    PENDING = "pending"
-    SUCCESS = "success"
-    ERROR = "error"
-    SKIPPED = "skipped"
+    PENDING = "PENDING"
+    SUCCESS = "SUCCESS"
+    ERROR = "ERROR"
+    SKIPPED = "SKIPPED"
 
 class IngestionLog(Base):
     __tablename__ = "ingestion_logs"
