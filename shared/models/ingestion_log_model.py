@@ -15,6 +15,7 @@ class IngestionStatus(enum.Enum):
     PENDING = "pending"
     SUCCESS = "success"
     ERROR = "error"
+    SKIPPED = "skipped"
 
 class IngestionLog(Base):
     __tablename__ = "ingestion_logs"
