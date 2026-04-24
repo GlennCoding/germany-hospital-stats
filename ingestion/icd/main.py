@@ -2,10 +2,12 @@ import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
 
-
-class ICD_Term_Entity(BaseModel):
-    term: str
-    icd_code: str
+from ingestion.icd.types import ICD_Term_Entity
+from ingestion.icd.repository import (
+    DiagnosisTermIngestionSummary,
+    ingest_diagnosis_terms,
+)
+from sqlalchemy.orm import Session
 
 
 logger = logging.getLogger(__name__)
@@ -149,6 +151,20 @@ def parse_icd_file_with_report(
 
 def parse_icd_file(filepath: str) -> list[ICD_Term_Entity]:
     return parse_icd_file_with_report(filepath).entries
+
+
+def ingest_icd_terms(
+    session: Session, diagnosis_term_entities: list[ICD_Term_Entity]
+) -> DiagnosisTermIngestionSummary:
+    return ingest_diagnosis_terms(session, diagnosis_term_entities)
+
+
+def ingest_icd_terms_from_file(
+    session: Session, filepath: str
+) -> tuple[ICDParseResult, DiagnosisTermIngestionSummary]:
+    parse_result = parse_icd_file_with_report(filepath)
+    ingest_result = ingest_icd_terms(session, parse_result.entries)
+    return parse_result, ingest_result
 
 
 if __name__ == "__main__":
