@@ -13,3 +13,6 @@ wheels/
 .DS_Store
 
 .env
+
+data_sets/hospital_report/raw/*
+data_sets/hospital_report/json/*
