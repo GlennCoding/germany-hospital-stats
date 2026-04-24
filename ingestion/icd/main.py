@@ -7,6 +7,7 @@ from ingestion.icd.repository import (
     DiagnosisTermIngestionSummary,
     ingest_diagnosis_terms,
 )
+from shared.database import get_sync_db
 from sqlalchemy.orm import Session
 
 
@@ -32,6 +33,41 @@ class ICDIngestionReport(BaseModel):
 class ICDParseResult(BaseModel):
     entries: list[ICD_Term_Entity]
     report: ICDIngestionReport
+
+
+class ICDDirectoryParseResult(BaseModel):
+    file_results: list[ICDParseResult]
+
+    @property
+    def entries(self) -> list[ICD_Term_Entity]:
+        results: list[ICD_Term_Entity] = []
+        for file_result in self.file_results:
+            results.extend(file_result.entries)
+        return results
+
+
+class ICDDirectoryIngestionResult(BaseModel):
+    parse_result: ICDDirectoryParseResult
+    ingestion_summary: DiagnosisTermIngestionSummary
+
+
+def get_icd_txt_files(directory_path: str) -> list[Path]:
+    directory = Path(directory_path)
+    if not directory.is_dir():
+        raise ValueError(f"ICD path is not a directory: {directory_path}")
+
+    files = sorted(path for path in directory.iterdir() if path.is_file())
+    invalid_files = [path.name for path in files if path.suffix.lower() != ".txt"]
+    if invalid_files:
+        raise ValueError(
+            "ICD directory contains non-.txt files: " + ", ".join(invalid_files)
+        )
+
+    txt_files = [path for path in files if path.suffix.lower() == ".txt"]
+    if not txt_files:
+        raise ValueError(f"ICD directory does not contain any .txt files: {directory_path}")
+
+    return txt_files
 
 
 def parse_icd_file_with_report(
@@ -153,6 +189,14 @@ def parse_icd_file(filepath: str) -> list[ICD_Term_Entity]:
     return parse_icd_file_with_report(filepath).entries
 
 
+def parse_icd_directory_with_report(directory_path: str) -> ICDDirectoryParseResult:
+    file_results = [
+        parse_icd_file_with_report(str(file_path))
+        for file_path in get_icd_txt_files(directory_path)
+    ]
+    return ICDDirectoryParseResult(file_results=file_results)
+
+
 def ingest_icd_terms(
     session: Session, diagnosis_term_entities: list[ICD_Term_Entity]
 ) -> DiagnosisTermIngestionSummary:
@@ -167,11 +211,23 @@ def ingest_icd_terms_from_file(
     return parse_result, ingest_result
 
 
+def ingest_icd_terms_from_directory(
+    session: Session, directory_path: str
+) -> ICDDirectoryIngestionResult:
+    parse_result = parse_icd_directory_with_report(directory_path)
+    ingestion_summary = ingest_icd_terms(session, parse_result.entries)
+    return ICDDirectoryIngestionResult(
+        parse_result=parse_result,
+        ingestion_summary=ingestion_summary,
+    )
+
+
 if __name__ == "__main__":
-    FILE_PATH = "./source/icd10gm2026alpha_edvtxt_20250926.txt"
-
-    parse_result = parse_icd_file_with_report(FILE_PATH)
-    entries = parse_result.entries
-
-    print(f"Parsed {len(entries)} ICD terms.\n")
-    print(parse_result.report)
+    DIRECTORY_PATH = "./data-sets/icd"
+    session = get_sync_db()
+    try:
+        ingestion_result = ingest_icd_terms_from_directory(session, DIRECTORY_PATH)
+        print(f"Parsed {len(ingestion_result.parse_result.entries)} ICD terms.\n")
+        print(ingestion_result.ingestion_summary)
+    finally:
+        session.close()
