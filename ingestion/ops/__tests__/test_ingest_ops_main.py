@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ingest_ops.main import parse_ops_file
+from ingestion.ops.main import parse_ops_file
 
 
 def test_parses_success_cases(tmp_path: Path) -> None:
