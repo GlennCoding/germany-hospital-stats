@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
-from ingest_icd.main import parse_icd_file
+import pytest
+
+from ingest_icd.main import parse_icd_file, parse_icd_file_with_report
 
 
 def test_parses_success_cases(tmp_path: Path) -> None:
@@ -100,3 +103,75 @@ def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
     assert len(entries) == 1
     assert entries[0].icd_code == "A00"
     assert entries[0].term == "Cholera"
+
+
+def test_returns_ingestion_report_with_corrupted_lines(tmp_path: Path) -> None:
+    path = tmp_path / "icd.txt"
+    path.write_text(
+        "\n".join(
+            [
+                "not|enough|fields",
+                "9|1|0|A00||||Unsupported row",
+                "1|1|0|A02||||",
+                "1|1|0|A00||||Cholera",
+            ]
+        )
+        + "\n",
+        encoding="latin-1",
+    )
+
+    result = parse_icd_file_with_report(str(path))
+
+    assert [(entry.icd_code, entry.term) for entry in result.entries] == [
+        ("A00", "Cholera")
+    ]
+    assert result.report.file_path == str(path)
+    assert result.report.ingested_rows == 1
+    assert result.report.corrupted_line_count == 3
+    assert [
+        (line.line_number, line.reason, line.raw_line)
+        for line in result.report.corrupted_lines
+    ] == [
+        (1, "invalid_field_count", "not|enough|fields"),
+        (2, "unsupported_coding_type", "9|1|0|A00||||Unsupported row"),
+        (3, "missing_text", "1|1|0|A02||||"),
+    ]
+
+
+def test_logs_corrupted_lines_and_summary(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = tmp_path / "icd.txt"
+    path.write_text(
+        "\n".join(
+            [
+                "not|enough|fields",
+                "1|1|0|A00||||Cholera",
+            ]
+        )
+        + "\n",
+        encoding="latin-1",
+    )
+
+    caplog.set_level(logging.INFO)
+
+    parse_icd_file_with_report(str(path))
+
+    warning_records = [
+        record
+        for record in caplog.records
+        if record.message == "Skipping corrupted ICD row"
+    ]
+    assert len(warning_records) == 1
+    assert warning_records[0].file_path == str(path)
+    assert warning_records[0].line_number == 1
+    assert warning_records[0].reason == "invalid_field_count"
+    assert warning_records[0].raw_line == "not|enough|fields"
+
+    info_records = [
+        record for record in caplog.records if record.message == "Completed ICD ingestion"
+    ]
+    assert len(info_records) == 1
+    assert info_records[0].file_path == str(path)
+    assert info_records[0].ingested_rows == 1
+    assert info_records[0].corrupted_line_count == 1
