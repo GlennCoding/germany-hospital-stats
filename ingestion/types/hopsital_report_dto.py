@@ -6,6 +6,8 @@ class Prozedur(BaseModel):
 
     OPS_301: str
     Anzahl: str | None = None
+    Anzahl_Datenschutz: str | None = None  
+
 
 
 class VerpflichtendeAngabe(BaseModel):

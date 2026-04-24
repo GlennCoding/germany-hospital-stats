@@ -8,17 +8,18 @@ from shared.config import settings  # deine Settings
 from shared.database import Base  
 
 #import all db models
-from shared.models import departement_procedure_year_model
+from shared.models import department_procedure_year_model
 from shared.models import department_diagnosis_year_model
 from shared.models import department_model
-from shared.models import department_years_model
+from shared.models import department_year_model
 from shared.models import diagnosis_model
 from shared.models import diagnosis_term_model
 from shared.models import hospital_model
 from shared.models import hospital_year_model
 from shared.models import procedure_model
 from shared.models import procedure_term_model
-
+from shared.models import ingestion_log_model      
+from shared.models import ingestion_error_model
 
 
 
