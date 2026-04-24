@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ingest_icd.main import parse_icd_file, parse_icd_file_with_report
+from ingestion.icd.main import parse_icd_file, parse_icd_file_with_report
 
 
 def test_parses_success_cases(tmp_path: Path) -> None:
@@ -169,7 +169,9 @@ def test_logs_corrupted_lines_and_summary(
     assert warning_records[0].raw_line == "not|enough|fields"
 
     info_records = [
-        record for record in caplog.records if record.message == "Completed ICD ingestion"
+        record
+        for record in caplog.records
+        if record.message == "Completed ICD ingestion"
     ]
     assert len(info_records) == 1
     assert info_records[0].file_path == str(path)
