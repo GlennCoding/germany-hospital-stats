@@ -1,6 +1,15 @@
-from ingestion.types.entities import HospitalReportEntity, Department as DepartmentEntity
-from ingestion.types.entities import Diagnosis as DiagnosisEntity, Procedure as ProcedureEntity
-from ingestion.types.hopsital_report_dto import HospitalReportDTO, OrganisationseinheitFachabteilung
+from ingestion.hospital_report.types.entities import (
+    HospitalReportEntity,
+    Department as DepartmentEntity,
+)
+from ingestion.hospital_report.types.entities import (
+    Diagnosis as DiagnosisEntity,
+    Procedure as ProcedureEntity,
+)
+from ingestion.hospital_report.types.hopsital_report_dto import (
+    HospitalReportDTO,
+    OrganisationseinheitFachabteilung,
+)
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 from shared.models.department_model import Department
@@ -16,19 +25,23 @@ def _map_department(dept: OrganisationseinheitFachabteilung) -> DepartmentEntity
     hd = dept.Hauptdiagnosen
     if hasattr(hd, "Hauptdiagnose") and hd.Hauptdiagnose:
         for d in hd.Hauptdiagnose:
-            diagnoses.append(DiagnosisEntity(
-                icd_code=d.ICD_10,
-                case_amount=int(d.Fallzahl) if d.Fallzahl is not None else None,
-            ))
+            diagnoses.append(
+                DiagnosisEntity(
+                    icd_code=d.ICD_10,
+                    case_amount=int(d.Fallzahl) if d.Fallzahl is not None else None,
+                )
+            )
 
     procedures = []
     pz = dept.Prozeduren
     if hasattr(pz, "Verpflichtende_Angabe") and pz.Verpflichtende_Angabe:
         for p in pz.Verpflichtende_Angabe.Prozedur:
-            procedures.append(ProcedureEntity(
-                ops_code=p.OPS_301,
-                case_amount=int(p.Anzahl) if p.Anzahl is not None else None,
-            ))
+            procedures.append(
+                ProcedureEntity(
+                    ops_code=p.OPS_301,
+                    case_amount=int(p.Anzahl) if p.Anzahl is not None else None,
+                )
+            )
 
     return DepartmentEntity(
         classification_number=dept.Gliederungsnummer,
@@ -41,12 +54,16 @@ def _map_department(dept: OrganisationseinheitFachabteilung) -> DepartmentEntity
 def map_hospital_report_dto_to_entity(
     hospital_report: HospitalReportDTO, year: int
 ) -> HospitalReportEntity:
-    h = hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+    h = (
+        hospital_report.Qualitaetsbericht.Krankenhaus.Mehrere_Standorte.Krankenhauskontaktdaten
+    )
     phone = None
     if h.Telefon:
         phone = f"{h.Telefon.Vorwahl}{h.Telefon.Rufnummer}"
 
-    raw_depts = hospital_report.Qualitaetsbericht.Organisationseinheiten_Fachabteilungen.Organisationseinheit_Fachabteilung
+    raw_depts = (
+        hospital_report.Qualitaetsbericht.Organisationseinheiten_Fachabteilungen.Organisationseinheit_Fachabteilung
+    )
     departments = [_map_department(dept) for dept in raw_depts]
 
     return HospitalReportEntity(
@@ -93,19 +110,20 @@ def map_hospital_report_entity_to_db_models(h: HospitalReportEntity):
 
         # Mapping mit case_amount
         diagnosis_mappings = [
-            Department_Diagnosis_Year(case_amount=d.case_amount)
-            for d in dept.diagnoses
+            Department_Diagnosis_Year(case_amount=d.case_amount) for d in dept.diagnoses
         ]
         procedure_mappings = [
             Department_Procedure_Year(case_amount=p.case_amount)
             for p in dept.procedures
         ]
 
-        dept_tuples.append((
-            department_model,
-            department_year_model,
-            list(zip(diagnosis_models, diagnosis_mappings)),
-            list(zip(procedure_models, procedure_mappings)),
-        ))
+        dept_tuples.append(
+            (
+                department_model,
+                department_year_model,
+                list(zip(diagnosis_models, diagnosis_mappings)),
+                list(zip(procedure_models, procedure_mappings)),
+            )
+        )
 
     return hospital_model, hospital_year_model, dept_tuples
