@@ -14,3 +14,8 @@ dependencies = [
     "sqlalchemy>=2.0.48",
     "xmltodict>=1.0.4",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]

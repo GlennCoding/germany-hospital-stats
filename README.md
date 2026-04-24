@@ -17,3 +17,9 @@ alembic upgrade head
 ```bash
 python -m ingestion.HostpitalReportIngestion
 ```
+
+5. Run tests
+
+```bash
+uv run --python 3.12 pytest
+```
