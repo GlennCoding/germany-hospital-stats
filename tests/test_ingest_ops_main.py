@@ -6,7 +6,7 @@ from ingest_ops.main import parse_ops_file
 
 
 def test_parses_success_cases(tmp_path: Path) -> None:
-    path = tmp_path / "icd.txt"
+    path = tmp_path / "ops.txt"
     path.write_text(
         "\n".join(
             [
@@ -30,7 +30,7 @@ def test_parses_success_cases(tmp_path: Path) -> None:
 
 
 def test_skips_exact_duplicate_rows(tmp_path: Path) -> None:
-    path = tmp_path / "icd.txt"
+    path = tmp_path / "ops.txt"
     path.write_text(
         "\n".join(
             [
@@ -51,7 +51,7 @@ def test_skips_exact_duplicate_rows(tmp_path: Path) -> None:
 
 
 def test_keeps_same_code_with_different_terms(tmp_path: Path) -> None:
-    path = tmp_path / "icd.txt"
+    path = tmp_path / "ops.txt"
     path.write_text(
         "\n".join(
             [
@@ -65,14 +65,14 @@ def test_keeps_same_code_with_different_terms(tmp_path: Path) -> None:
 
     entries = parse_ops_file(str(path))
 
-    assert [(entry.icd_code, entry.term) for entry in entries] == [
+    assert [(entry.ops_code, entry.term) for entry in entries] == [
         ("1-11a.1a", "Operations Synonym 1"),
         ("1-11a.1a", "Operations Synonym 2"),
     ]
 
 
 def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
-    path = tmp_path / "icd.txt"
+    path = tmp_path / "ops.txt"
     path.write_text(
         "\n".join(
             [
@@ -82,7 +82,7 @@ def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
                 "3|0|2-22a.2a||Operation 2",  # unknown coding type
                 "1|0|3-33a.3a||",  # no text
                 "0|0|||Operation 4",  # no ops_code and text
-                "0|0|4-44a.4a||Operation 5",
+                "1|0|4-44a.4a||Operation 5",
             ]
         )
         + "\n",
@@ -92,5 +92,5 @@ def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
     entries = parse_ops_file(str(path))
 
     assert len(entries) == 1
-    assert entries[0].icd_code == "4-44a.4a"
+    assert entries[0].ops_code == "4-44a.4a"
     assert entries[0].term == "Operation 5"
