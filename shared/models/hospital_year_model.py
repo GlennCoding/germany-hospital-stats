@@ -17,7 +17,6 @@ class Hospital_Year(Base):
     phone_number: Mapped[str] = mapped_column()
     website_url: Mapped[str] = mapped_column()
     email: Mapped[str] = mapped_column()
-    carrier_type: Mapped[str] = mapped_column(nullable=True)
     bed_count: Mapped[int] = mapped_column(default=0)
     inpatient_cases: Mapped[int] = mapped_column(default=0)
     partial_inpatient_cases: Mapped[int] = mapped_column(default=0)
