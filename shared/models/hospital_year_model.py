@@ -22,6 +22,11 @@ class Hospital_Year(Base):
     partial_inpatient_cases: Mapped[int] = mapped_column(default=0)
     outpatient_cases: Mapped[int] = mapped_column(default=0)
 
+    latitude: Mapped[float] = mapped_column()
+    longitude: Mapped[float] = mapped_column()
+
+
+
     __table_args__ = (
         UniqueConstraint("hospital_id", "year", name="uq_hospital_year"),
     )
