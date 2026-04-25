@@ -17,6 +17,8 @@ def map_hospital_report_entity_to_db_models(h: HospitalReportEntity):
         inpatient_cases=h.inpatient_cases,
         partial_inpatient_cases=h.partial_inpatient_cases,
         outpatient_cases=h.outpatient_cases,
+        latitude = h.latitude,
+        longitude = h.longitude
     )
 
     dept_tuples = []

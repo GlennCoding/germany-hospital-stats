@@ -13,7 +13,8 @@ from shared.database import get_sync_db
 from ingestion.hospital_report.exceptions import *
 
 from ingestion.hospital_report.utils.dto_versioning import dto_class_for_year
-
+from ingestion.hospital_report.utils.adress_from_dto import extract_address_from_dto, format_address_for_geocoding
+from ingestion.hospital_report.utils.geocoding import geocode_google
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # root
 JSON_DIR = BASE_DIR / "data_sets" / "hospital_report" / "json"
@@ -339,9 +340,14 @@ class HostpitalReportIngestion:
             # take json and transform to pydantic dto
             validated_hospital_dto = self._validate(self.hospital_report_dto, hospital_report_year)
 
+            address = extract_address_from_dto(hospital_report_dto=validated_hospital_dto)
+            formatted_address = format_address_for_geocoding(a=address)
+
+            response = geocode_google(address=formatted_address)
+
             # map dto to entity
             hospital_report_entity = map_hospital_report_dto_to_entity(
-                validated_hospital_dto, hospital_report_year
+                validated_hospital_dto, hospital_report_year, latitude= response.lat, longitude= response.lng
             )
 
         except Exception as e:
