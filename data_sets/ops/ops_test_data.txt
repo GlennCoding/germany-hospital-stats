@@ -1,0 +1,4 @@
+1|10573|1-100||Klinische Untersuchung in Allgemeinanästhesie
+1|60006|1-202.00||Diagnostik zur Feststellung des irreversiblen Hirnfunktionsausfalls bei einem potenziellen Organspender ohne Feststellung des irreversiblen Hirnfunktionsausfalls
+1|60009|1-202.01||Diagnostik zur Feststellung des irreversiblen Hirnfunktionsausfalls bei einem potenziellen Organspender mit Feststellung des irreversiblen Hirnfunktionsausfalls
+1|65223|||Koronarangiographie mit Bestimmung der intrakoronaren Druckverhältnisse durch Druckdrahtmessung

@@ -1,4 +1,4 @@
-0|6595|||4/5-Resektion des Magens - s. subtotale Magenresektion
+0|6595|||4/5-Resektion des Magens - s. subtotale Magenresektions
 0|10422|||Abnorm - s. jeweiliger durchgeführter Eingriff
 0|43006|||Abszess - s.a. jeweiliger durchgeführter Eingriff
 0|10466|||ACVB - s. Anlegen eines einfachen aortokoronaren Bypass mit autogener Vene
