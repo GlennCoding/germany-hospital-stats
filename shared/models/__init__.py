@@ -7,7 +7,7 @@ from shared.models.diagnosis_term_model import DiagnosisTerm
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
 from shared.models.ingestion_error_model import IngestionError
-from shared.models.ingestion_log_model import IngestionLog
+from shared.models.ingestion_log_model import IngestionLog, IngestionStatus
 from shared.models.procedure_model import Procedure
 from shared.models.procedure_term_model import ProcedureTerm
 
@@ -23,6 +23,7 @@ __all__ = [
     "Hospital_Year",
     "IngestionError",
     "IngestionLog",
+    "IngestionStatus"
     "Procedure",
     "ProcedureTerm",
 ]
