@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     DB_POOL_TTL:int = 60 * 20
     DB_POOL_PRE_PING:bool = True
 
+    GOOGLE_MAPS_API_KEY: str
+
     @property
     def DATABASE_URL(self):
         return f"postgresql://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}@{self.DB_HOST}:{self.DATABASE_PORT}/{self.DB_NAME}"
