@@ -9,3 +9,10 @@ class MappingError(IngestionError):
 
 class DatabaseError(IngestionError):
     pass
+
+__all__ = [
+    "IngestionError",
+    "ValidationError",
+    "MappingError",
+    "DatabaseError",
+]

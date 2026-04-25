@@ -3,33 +3,21 @@ from pathlib import Path
 import sys
 from sqlalchemy.orm import Session
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from shared.models.hospital_model import Hospital
-from shared.models.hospital_year_model import Hospital_Year
-from shared.models.department_model import Department
-from shared.models.department_year_model import Department_Year
-from shared.models.procedure_model import Procedure
-from shared.models.diagnosis_model import Diagnosis
-from shared.models.department_procedure_year_model import Department_Procedure_Year
-from shared.models.department_diagnosis_year_model import Department_Diagnosis_Year
-from shared.models.ingestion_log_model import IngestionLog, IngestionStatus
-from shared.models.ingestion_error_model import IngestionError
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from shared.models import *
 from ingestion.hospital_report.utils.generate_file_hash import generate_file_hash
 from datetime import datetime, timezone
-from ingestion.hospital_report.types.hopsital_report_dto import HospitalReportDTO
-from ingestion.hospital_report.utils.mappers import (
-    map_hospital_report_entity_to_db_models,
-    map_hospital_report_dto_to_entity,
-)
+from ingestion.hospital_report.types.dto import *
+from ingestion.hospital_report.mappers import *
 from shared.database import get_sync_db
-from ingestion.hospital_report.exceptions import (
-    MappingError,
-    ValidationError,
-    DatabaseError,
-)
+from ingestion.hospital_report.exceptions import *
 
-BASE_DIR = Path(__file__).resolve().parent
-FILE_PATH = BASE_DIR / "ingest/261320010-772895000-2022-xml.json"
+from ingestion.hospital_report.utils.dto_versioning import dto_class_for_year
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent  # root
+JSON_DIR = BASE_DIR / "data_sets" / "hospital_report" / "json"
+
 
 
 class HostpitalReportIngestion:
@@ -38,9 +26,12 @@ class HostpitalReportIngestion:
 
         self.file = Path(file_path)
         self.file_name = self.file.name
-        self.hospital_report_dto = self._load_json()
 
-    # helper methods:
+        # unvalidated dto
+        self.hospital_report_dto = self._load_json() 
+
+
+    # pre ingestion steps
     def _load_json(self):
         try:
             with self.file.open() as f:
@@ -48,9 +39,10 @@ class HostpitalReportIngestion:
         except Exception as e:
             raise MappingError(f"Can't load JSON: {e}")
 
-    def _validate(self, hospital_source_data) -> HospitalReportDTO:
+    def _validate(self, hospital_source_data, year: int):
         try:
-            return HospitalReportDTO.model_validate(hospital_source_data)
+            # take corresponding dto dynamicaly
+            return dto_class_for_year(year).model_validate(hospital_source_data) 
         except Exception as e:
             raise ValidationError(f"Validating Json failed: {e}")
 
@@ -62,7 +54,9 @@ class HostpitalReportIngestion:
                 f"Could not extract year from filename '{file_name}': {e}"
             )
 
-    # ingest hospital
+
+
+    # save to database
     def _ingest_hospital(self, hospital_model: Hospital) -> Hospital:
         try:
             existing = (
@@ -182,12 +176,13 @@ class HostpitalReportIngestion:
                 )
                 .first()
             )
+
+            # Skip department diagnosis year if already exists
             if existing:
-                print(
-                    f"Department_Diagnosis_Year already exists: department_year_id={existing.department_year_id}, diagnosis_id={existing.diagnosis_id}"
-                )
+                print(f"Department_Diagnosis_Year already exists: department_year_id={existing.department_year_id}, diagnosis_id={existing.diagnosis_id}")
                 continue
 
+            # save department diagnosis year 
             mapping.department_year_id = department_year_id
             mapping.diagnosis_id = diagnosis_model.id
             self.db.add(mapping)
@@ -224,17 +219,20 @@ class HostpitalReportIngestion:
                 )
                 .first()
             )
+
+            # Skip department_procedure_year if already exists
             if existing:
-                print(
-                    f"Department_Procedure_Year already exists: department_year_id={existing.department_year_id}, procedure_id={existing.procedure_id}"
-                )
+                print(f"Department_Procedure_Year already exists: department_year_id={existing.department_year_id}, procedure_id={existing.procedure_id}")
                 continue
 
             mapping.department_year_id = department_year_id
             mapping.procedure_id = procedure_model.id
             self.db.add(mapping)
 
+
+
     def _ingest(self, hospital_entity):
+
         hospital_model, hospital_year_model, dept_tuples = (
             map_hospital_report_entity_to_db_models(hospital_entity)
         )
@@ -284,7 +282,7 @@ class HostpitalReportIngestion:
                 f"failed to check if file_hash already exists in db: {e}"
             )
 
-    # Log helper Methods
+    # helper method for creating log table entries
     def _log(
         self,
         file_hash: str,
@@ -319,6 +317,7 @@ class HostpitalReportIngestion:
         except Exception as e:
             raise DatabaseError(f"failed to save Ingestion log: {e}")
 
+    # helper method for creating log error table entries
     def _log_error(self, ingestion_log_id: int, error_message: str) -> None:
         try:
             error = IngestionError(
@@ -336,12 +335,20 @@ class HostpitalReportIngestion:
 
         try:
             hospital_report_year = self._extract_year(self.file_name)
-            validated_hospital_dto = self._validate(self.hospital_report_dto)
+
+            # take json and transform to pydantic dto
+            validated_hospital_dto = self._validate(self.hospital_report_dto, hospital_report_year)
+
+            # map dto to entity
             hospital_report_entity = map_hospital_report_dto_to_entity(
                 validated_hospital_dto, hospital_report_year
             )
+
         except Exception as e:
             finished_at = datetime.now(timezone.utc)
+            print(f"ingestion error: ${e}")
+
+            # save in logging table
             log_id = self._log(
                 file_hash,
                 IngestionStatus.ERROR,
@@ -349,10 +356,17 @@ class HostpitalReportIngestion:
                 finished_at,
                 year=hospital_report_year,
             )
+
+            # save in error table
             self._log_error(log_id, str(e))
             return
 
         if self._already_ingested(file_hash):
+            """
+            skip file that has already been processed
+            and document the skip in log table
+            """
+
             print(f"Skipping: {self.file_name}")
             self._log(
                 file_hash,
@@ -364,6 +378,7 @@ class HostpitalReportIngestion:
             )
             return
 
+        # only the last error gets saved to error table
         last_error = None
 
         for attempt in range(1, max_retries + 1):
@@ -391,12 +406,23 @@ class HostpitalReportIngestion:
 
 
 def main() -> None:
-    db = get_sync_db()
-    try:
-        hospital_report_injection = HostpitalReportIngestion(FILE_PATH, db)
-        hospital_report_injection.start()
-    finally:
-        db.close()
+    json_files = sorted(JSON_DIR.glob("*-2024-xml.json"))
+
+
+    if not json_files:
+        print(f"No JSON files found in: {JSON_DIR}")
+        return
+
+    print(f"Found {len(json_files)} JSON files")
+
+    for json_path in json_files[:5]:
+        print(f"\nProcessing: {json_path.name}")
+        db = get_sync_db()
+        try:
+            ingestion = HostpitalReportIngestion(json_path, db)
+            ingestion.start()
+        finally:
+            db.close()
 
 
 if __name__ == "__main__":

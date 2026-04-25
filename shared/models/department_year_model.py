@@ -9,13 +9,10 @@ class Department_Year(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"))
     name: Mapped[str] = mapped_column()
-    year: Mapped[int] = mapped_column()  
-
-    # Fallzahlen
-    # ärztliche Leitung
-    # Telefon
-    # Email
+    year: Mapped[int] = mapped_column()
+    inpatient_cases: Mapped[int] = mapped_column(default=0)
 
     __table_args__ = (
         UniqueConstraint("department_id", "year", name="uq_dept_year"),
     )
+
