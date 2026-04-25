@@ -23,7 +23,7 @@ __all__ = [
     "Hospital_Year",
     "IngestionError",
     "IngestionLog",
-    "IngestionStatus"
+    "IngestionStatus",
     "Procedure",
     "ProcedureTerm",
 ]
