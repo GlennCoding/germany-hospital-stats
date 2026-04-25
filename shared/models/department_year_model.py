@@ -11,7 +11,6 @@ class Department_Year(Base):
     name: Mapped[str] = mapped_column()
     year: Mapped[int] = mapped_column()
     inpatient_cases: Mapped[int] = mapped_column(default=0)
-    partial_inpatient_cases: Mapped[int] = mapped_column(default=0)
 
     __table_args__ = (
         UniqueConstraint("department_id", "year", name="uq_dept_year"),
