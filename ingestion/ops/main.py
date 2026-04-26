@@ -1,14 +1,16 @@
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+from .ingest_entities_into_db import ingest_entities_into_db
+from .types import OPS_Term_Entity
+from shared.database import get_sync_db
 
 
-class OPS_Term_Entity(BaseModel):
-    ops_code: str
-    term: str
-
-
-logger = logging.getLogger(__name__)
+class ParsingError(Exception):
+    def __init__(self, line_number: int, reason: str, raw_line: str):
+        self.line_number = line_number
+        self.reason = reason
+        self.raw_line = raw_line
+        super().__init__(f"line {line_number}: {reason}: {raw_line}")
 
 
 class CorruptedLine(BaseModel):
@@ -17,132 +19,101 @@ class CorruptedLine(BaseModel):
     raw_line: str
 
 
-class OPSIngestionReport(BaseModel):
-    file_path: str
-    ingested_rows: int
-    corrupted_lines: list[CorruptedLine] = Field(default_factory=list)
+def map_ops_line_to_entities(
+    fields: list[str], line_number: int, raw_line: str
+) -> list[OPS_Term_Entity] | None:
+    # field indices:  0=type, 1=BfArM-nr, 2=primary1, 3=primary2, 4=text
+    coding_type = fields[0].strip()
+    primary_code_1 = fields[2].strip()
+    primary_code_2 = fields[3].strip()
+    text = fields[4].strip()
 
-    @property
-    def corrupted_line_count(self) -> int:
-        return len(self.corrupted_lines)
+    if coding_type == "0":
+        return []
+    if not text:
+        raise ParsingError(line_number, "missing_text", raw_line)
+
+    primary_codes = []
+
+    # Determine the OPS code(s) based on coding type
+    match coding_type:
+        case "1":
+            # Single code
+            if primary_code_1 != "":
+                primary_codes.append(primary_code_1)
+        case "2":
+            # Two codes
+            if primary_code_1 != "":
+                primary_codes.append(primary_code_1)
+            if primary_code_2 != "":
+                primary_codes.append(primary_code_2)
+        case _:
+            raise ParsingError(line_number, "unsupported_coding_type", raw_line)
+
+    if len(primary_codes) == 0:
+        raise ParsingError(line_number, "missing_primary_code", raw_line)
+
+    entities = []
+
+    for ops_code in primary_codes:
+        entities.append(OPS_Term_Entity(ops_code=ops_code, term=text))
+
+    return entities
 
 
-class OPSParseResult(BaseModel):
-    entries: list[OPS_Term_Entity]
-    report: OPSIngestionReport
+def get_fields(line, line_number, raw_line):
+    stripped_line = line.strip()
+
+    fields = stripped_line.split("|")
+    if len(fields) != 5:
+        raise ParsingError(line_number, "invalid_field_count", raw_line)
+
+    return fields
 
 
-def parse_ops_file_with_report(
+def parse_ops_file(
     filepath: str, *, log: logging.Logger | None = None
-) -> OPSParseResult:
+) -> list[OPS_Term_Entity]:
     results: list[OPS_Term_Entity] = []
-    seen_rows: set[tuple[str, str]] = set()
-    corrupted_lines: list[CorruptedLine] = []
-    active_logger = log or logger
-    file_name = Path(filepath).name
-
-    def record_corrupted_line(
-        line_number: int, reason: str, raw_line: str, *, level: int = logging.WARNING
-    ) -> None:
-        corrupted = CorruptedLine(
-            line_number=line_number,
-            reason=reason,
-            raw_line=raw_line,
-        )
-        corrupted_lines.append(corrupted)
-        active_logger.log(
-            level,
-            "Skipping corrupted OPS row",
-            extra={
-                "file_path": filepath,
-                "file_name": file_name,
-                "line_number": line_number,
-                "reason": reason,
-                "raw_line": raw_line,
-            },
-        )
+    seen_entities: set[OPS_Term_Entity] = set()
+    active_logger = log or logging.getLogger(__name__)
 
     with open(filepath, "r", encoding="latin-1") as f:
         for line_number, line in enumerate(f, start=1):
-            primary_codes = []
-            text = None
             raw_line = line.rstrip("\n")
 
-            line = line.strip()
-            if not line:
+            try:
+                fields = get_fields(line, line_number, raw_line)
+            except ParsingError as e:
+                active_logger.warning(str(e))
                 continue
 
-            fields = line.split("|")
-            if len(fields) != 5:
-                record_corrupted_line(line_number, "invalid_field_count", raw_line)
-                continue
+            try:
+                entities = map_ops_line_to_entities(
+                    fields,
+                    line_number,
+                    raw_line,
+                )
 
-            coding_type = fields[0].strip()
-            # field indices:  0=type, 1=BfArM-nr, 2=primary1, 3=text
-            primary_code_1 = fields[2].strip()
-            primary_code_2 = fields[3].strip()
-            text = fields[4].strip()
+                for entity in entities:
+                    if entity in seen_entities:
+                        continue
+                    seen_entities.add(entity)
+                    results.append(entity)
+            except ParsingError as e:
+                active_logger.warning(str(e))
 
-            # Type 0 = reference-only rows (no code) → skip
-            if coding_type == "0":
-                continue
-
-            # Determine the OPS code(s) based on coding type
-            match coding_type:
-                case "1":
-                    # Single code
-                    primary_codes.append(primary_code_1)
-                case "2":
-                    # Two codes
-                    primary_codes.append(primary_code_1)
-                    primary_codes.append(primary_code_2)
-                case _:
-                    record_corrupted_line(
-                        line_number, "unsupported_coding_type", raw_line
-                    )
-                    continue
-
-            if not text:
-                record_corrupted_line(line_number, "missing_text", raw_line)
-                continue
-            if len(primary_codes) == 0:
-                record_corrupted_line(line_number, "missing_primary_code", raw_line)
-                continue
-
-            for ops_code in primary_codes:
-                row_key = (ops_code, text)
-                if row_key in seen_rows:
-                    continue
-
-                seen_rows.add(row_key)
-                results.append(OPS_Term_Entity(ops_code=ops_code, term=text))
-
-    report = OPSIngestionReport(
-        file_path=filepath,
-        ingested_rows=len(results),
-        corrupted_lines=corrupted_lines,
-    )
-    active_logger.info(
-        "Completed OPS ingestion",
-        extra={
-            "file_path": filepath,
-            "file_name": file_name,
-            "ingested_rows": report.ingested_rows,
-            "corrupted_line_count": report.corrupted_line_count,
-        },
-    )
-    return OPSParseResult(entries=results, report=report)
-
-
-def parse_ops_file(filepath: str) -> list[OPS_Term_Entity]:
-    return parse_ops_file_with_report(filepath).entries
+    return results
 
 
 if __name__ == "__main__":
-    FILE_PATH = "./ingest/ops2026alpha_edvtxt_20251107.txt"
+    FILE_PATH = "./data-sets/ops/ops2026alpha_edvtxt_20251107.txt"
+    session = get_sync_db()
 
-    parse_result = parse_ops_file_with_report(FILE_PATH)
-    entries = parse_result.entries
+    ops_term_entities = parse_ops_file(FILE_PATH)
+    print(f"Parsed {len(ops_term_entities)} OPS terms.\n")
 
-    print(f"Parsed {len(entries)} OPS terms.\n")
-    print(parse_result.report)
+    try:
+        ingest_entities_into_db(ops_term_entities, session)
+    finally:
+        session.close()

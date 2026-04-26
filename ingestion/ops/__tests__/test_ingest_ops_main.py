@@ -81,7 +81,7 @@ def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
                 "0|0|1-11a.1a||Operation 1",  # coding type 0
                 "3|0|2-22a.2a||Operation 2",  # unknown coding type
                 "1|0|3-33a.3a||",  # no text
-                "0|0|||Operation 4",  # no ops_code and text
+                "1|0|||Operation 4",  # no ops_code, but with text
                 "1|0|4-44a.4a||Operation 5",
             ]
         )
