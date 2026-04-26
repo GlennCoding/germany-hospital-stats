@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from shared.models.procedure_model import Procedure
 from shared.models.procedure_term_model import ProcedureTerm
 
-from ingestion.ops.types import OPS_Term_Entity
+from ingestion.ops.entities import OPS_Term_Entity
 
 
 BATCH_SIZE = 500

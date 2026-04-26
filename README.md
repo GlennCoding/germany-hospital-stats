@@ -23,3 +23,15 @@ python -m ingestion.HostpitalReportIngestion
 ```bash
 uv run --python 3.12 pytest
 ```
+
+6. Run ingestions
+
+OPS:
+```bash
+uv run -m ingestion.ops.main
+```
+
+ICD:
+```bash
+uv run -m ingestion.icd.main
+```
