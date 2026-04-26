@@ -11,6 +11,7 @@ class GeocodeResult:
     status: str
     lat: float | None = None
     lng: float | None = None
+    bundesland: str | None = None
 
 
 def geocode_google(address: str, timeout_s: int = 10) -> GeocodeResult:
@@ -37,5 +38,12 @@ def geocode_google(address: str, timeout_s: int = 10) -> GeocodeResult:
     lng = loc.get("lng")
     if lat is None or lng is None:
         return GeocodeResult(status="ERROR")
+    
+    bundesland = None
+    for component in results[0].get("address_components", []):
+        if "administrative_area_level_1" in component.get("types", []):
+            bundesland = component.get("long_name")
+            break
+    print("Bundesland!!!!!!: ", bundesland)
 
-    return GeocodeResult(status="OK", lat=float(lat), lng=float(lng))
+    return GeocodeResult(status="OK", lat=float(lat), lng=float(lng), bundesland=bundesland)

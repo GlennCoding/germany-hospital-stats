@@ -76,7 +76,8 @@ def map_hospital_report_dto_to_entity(
     hospital_report: HospitalReportDTOV1 | HospitalReportDTOV2 | HospitalReportDTOV3 | HospitalReportDTOV4 | HospitalReportDTOV5,
     year: int,
     latitude: float,
-    longitude: float
+    longitude: float,
+    bundesland: str
 ) -> HospitalReportEntity:
 
     q = hospital_report.Qualitaetsbericht
@@ -175,6 +176,7 @@ def map_hospital_report_dto_to_entity(
         departments=departments,
         latitude=latitude,
         longitude=longitude,
+        state=bundesland,
         **stats,
     )
 

@@ -22,6 +22,7 @@ class Hospital_Year(Base):
     inpatient_cases: Mapped[int] = mapped_column(default=0)
     partial_inpatient_cases: Mapped[int] = mapped_column(default=0)
     outpatient_cases: Mapped[int] = mapped_column(default=0)
+    state: Mapped[str] = mapped_column()
 
     latitude: Mapped[float] = mapped_column()
     longitude: Mapped[float] = mapped_column()
