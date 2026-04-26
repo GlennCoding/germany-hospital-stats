@@ -6,12 +6,13 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - .:/app
-      - venv_data:/app/.venv
+      - .:/app # take all changes from lokal folder and map changes to running docker container
     env_file:
       - .env
+    command: python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
   database:
-    image: postgres:17-alpine
+    image: postgis/postgis:18-3.6
+    platform: linux/amd64
     environment:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
@@ -19,7 +20,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
   pgadmin:
     image: dpage/pgadmin4
     environment:
@@ -38,4 +39,3 @@ services:
 volumes:
   postgres_data:
   pgadmin_data:
-  venv_data:
