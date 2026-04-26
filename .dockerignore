@@ -1,0 +1,25 @@
+# --- big data (DON'T ship into docker build context) ---
+data_sets/
+
+# --- python cruft ---
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.venv/
+**/.venv/
+
+# --- tooling / vcs ---
+.git/
+.vscode/
+.idea/
+.DS_Store
+
+# --- test / docs artifacts (optional) ---
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# --- local env files (optional) ---
+.env
+.env.*
