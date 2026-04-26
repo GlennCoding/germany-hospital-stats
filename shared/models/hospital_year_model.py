@@ -2,7 +2,8 @@ from shared.database import Base
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import UniqueConstraint, Index
+from geoalchemy2 import Geography
 
 class Hospital_Year(Base):
     __tablename__ = "hospital_years"
@@ -25,20 +26,18 @@ class Hospital_Year(Base):
     latitude: Mapped[float] = mapped_column()
     longitude: Mapped[float] = mapped_column()
 
+    location: Mapped[object | None] = mapped_column(
+        Geography(geometry_type="POINT", srid=4326),
+        nullable=True,
+        index=True
+    )
 
 
     __table_args__ = (
         UniqueConstraint("hospital_id", "year", name="uq_hospital_year"),
+        Index(
+            "ix_hospital_years_location_gist",
+            "location",
+            postgresql_using="gist", # use gist instead of b-tree
+        ),
     )
-
-
-
-    ## random funfacts
-    # Anzahl_Betten
-    # Vollstationaere_Fallzahl
-    # Teilstationaere_Fallzahl
-    # Ambulante_Fallzahl
-    # StaeB_Fallzahl
-    # => hiermit dann ggf predicten wieviele Fallzahlen nächstes Jahr (cooles regression modell als addon)
-
-    # Apparative_Ausstattung
