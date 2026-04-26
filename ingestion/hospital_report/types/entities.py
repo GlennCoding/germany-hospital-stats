@@ -40,5 +40,9 @@ class HospitalReportEntity(BaseModel):
     inpatient_cases: int = 0
     partial_inpatient_cases: int = 0
     outpatient_cases: int = 0
+
+    latitude: float
+    longitude: float
+
     departments: list[Department]
 

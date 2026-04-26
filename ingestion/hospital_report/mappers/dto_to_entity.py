@@ -75,6 +75,8 @@ def _extract_hospital_stats(q) -> dict:
 def map_hospital_report_dto_to_entity(
     hospital_report: HospitalReportDTOV1 | HospitalReportDTOV2 | HospitalReportDTOV3 | HospitalReportDTOV4 | HospitalReportDTOV5,
     year: int,
+    latitude: float,
+    longitude: float
 ) -> HospitalReportEntity:
 
     q = hospital_report.Qualitaetsbericht
@@ -171,6 +173,8 @@ def map_hospital_report_dto_to_entity(
         website_url=website_url,
         email=email,
         departments=departments,
+        latitude=latitude,
+        longitude=longitude,
         **stats,
     )
 
