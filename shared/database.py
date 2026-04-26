@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shared.config import settings
 
-database_url = f"postgresql+asyncpg://{settings.DATABASE_USER}:{settings.DATABASE_PASSWORD}@{settings.DB_HOST}:{settings.DATABASE_PORT}/{settings.DB_NAME}"
+database_url = f"postgresql+asyncpg://{settings.DATABASE_USER}:{settings.DATABASE_PASSWORD}@{settings.DB_HOST_ASYNC_CONNECTION}:{settings.DB_PORT_ASYNC_CONNECTION}/{settings.DB_NAME}"
 
 engine = create_async_engine( # creates an engine / connection / postgres pool
     database_url,
