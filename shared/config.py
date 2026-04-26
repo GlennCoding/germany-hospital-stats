@@ -18,6 +18,9 @@ class Settings(BaseSettings):
 
     GOOGLE_MAPS_API_KEY: str
 
+    DB_HOST_ASYNC_CONNECTION: str
+    DB_PORT_ASYNC_CONNECTION:int
+
     @property
     def DATABASE_URL(self):
         return f"postgresql://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}@{self.DB_HOST}:{self.DATABASE_PORT}/{self.DB_NAME}"
