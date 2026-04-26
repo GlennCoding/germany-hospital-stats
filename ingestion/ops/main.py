@@ -1,11 +1,8 @@
 import logging
-from pydantic import BaseModel, ConfigDict
-
-
-class OPS_Term_Entity(BaseModel):
-    model_config = ConfigDict(frozen=True)
-    ops_code: str
-    term: str
+from pydantic import BaseModel
+from .ingest_entities_into_db import ingest_entities_into_db
+from .types import OPS_Term_Entity
+from shared.database import get_sync_db
 
 
 class ParsingError(Exception):
@@ -110,8 +107,13 @@ def parse_ops_file(
 
 
 if __name__ == "__main__":
-    FILE_PATH = "./data-sets/ops/ops_test_data.txt"
+    FILE_PATH = "./data-sets/ops/ops2026alpha_edvtxt_20251107.txt"
+    session = get_sync_db()
 
     ops_term_entities = parse_ops_file(FILE_PATH)
-
     print(f"Parsed {len(ops_term_entities)} OPS terms.\n")
+
+    try:
+        ingest_entities_into_db(ops_term_entities, session)
+    finally:
+        session.close()
