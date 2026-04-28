@@ -29,7 +29,7 @@ async def get_map_hospitals(
     state: Optional[str] = None,
     postal_code: Optional[str] = None,
 ):
-    """All hospitals for a given year — optimized for map rendering."""
+    """All hospitals for a given year, only limited data for improved rendering"""
     return await service.get_map_hospitals(
         year=year, town=town, state=state, postal_code=postal_code
     )
@@ -58,7 +58,7 @@ async def get_nearest(
     lat: float = Query(..., ge=-90, le=90),
     lon: float = Query(..., ge=-180, le=180),
     year: Optional[int] = None,
-    limit: int = Query(default=10, le=50),
+    limit: int = Query(default=5, le=50),
 ):
     """Nearest hospitals to a coordinate."""
     return await service.get_nearest(lat=lat, lon=lon, year=year, limit=limit)
@@ -71,13 +71,9 @@ async def get_in_radius(
     lon: float = Query(..., ge=-180, le=180),
     radius_km: float = Query(..., gt=0, le=500),
     year: Optional[int] = None,
-    limit: int = Query(default=200, le=500),
-    offset: int = 0,
 ):
     """All hospitals within a radius of a coordinate."""
-    return await service.get_in_radius(
-        lat=lat, lon=lon, radius_km=radius_km, year=year, limit=limit, offset=offset
-    )
+    return await service.get_in_radius(lat=lat, lon=lon, radius_km=radius_km, year=year)
 
 
 # ------------------------------------------------------------------
@@ -110,5 +106,5 @@ async def get_hospital_year(hospital_id: int, year: int, service: HospitalServic
 
 @router.get("/{hospital_id}/trend", response_model=list[TrendPointDTO], status_code=200)
 async def get_trend(hospital_id: int, service: HospitalServiceDep):
-    """Year-by-year trend for one hospital."""
+    """return all trend data (bedcount...) for all years of a hospital"""
     return await service.get_trend(hospital_id)
