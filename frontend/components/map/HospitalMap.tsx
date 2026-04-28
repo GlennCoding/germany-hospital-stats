@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type {
+  MapLayerMouseEvent,
+} from "mapbox-gl";
 import type { LayerProps, SourceProps } from "react-map-gl/mapbox";
 import Map, { Layer, Source } from "react-map-gl/mapbox";
+import { useFilterStore } from "@/store/useFilterStore";
 
 const GERMANY_VIEW_STATE = {
   latitude: 51.1657,
@@ -10,7 +14,11 @@ const GERMANY_VIEW_STATE = {
   zoom: 5.5,
 };
 
-const bundeslandFillLayer: LayerProps = {
+const INTERACTIVE_LAYER_IDS = ["bundesland-fill", "bundesland-borders"] as const;
+type FillLayerProps = Extract<LayerProps, { type: "fill" }>;
+type LineLayerProps = Extract<LayerProps, { type: "line" }>;
+
+const bundeslandFillLayer: FillLayerProps = {
   id: "bundesland-fill",
   type: "fill",
   paint: {
@@ -19,7 +27,7 @@ const bundeslandFillLayer: LayerProps = {
   },
 };
 
-const bundeslandBorderLayer: LayerProps = {
+const bundeslandBorderLayer: LineLayerProps = {
   id: "bundesland-borders",
   type: "line",
   paint: {
@@ -29,11 +37,20 @@ const bundeslandBorderLayer: LayerProps = {
 };
 
 type GeoJsonData = Extract<SourceProps, { type: "geojson" }>["data"];
+type GermanyStateFeature = {
+  properties?: {
+    NAME_1?: string;
+  };
+};
 
 export function HospitalMap() {
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const regionMode = useFilterStore((state) => state.regionMode);
+  const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
+  const selectBundesland = useFilterStore((state) => state.selectBundesland);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
+  const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -90,17 +107,89 @@ export function HospitalMap() {
     return <div className="h-full w-full bg-slate-100" />;
   }
 
+  const isBundeslandMode = regionMode === "bundesland";
+  const fillLayer: FillLayerProps = {
+    ...bundeslandFillLayer,
+    paint: {
+      "fill-color": [
+        "case",
+        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
+        "#2563eb",
+        ["==", ["get", "NAME_1"], hoveredBundesland ?? ""],
+        "#93c5fd",
+        "#2563eb",
+      ],
+      "fill-opacity": [
+        "case",
+        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
+        0.3,
+        ["==", ["get", "NAME_1"], hoveredBundesland ?? ""],
+        0.18,
+        0.02,
+      ],
+    },
+  };
+  const borderLayer: LineLayerProps = {
+    ...bundeslandBorderLayer,
+    paint: {
+      "line-color": [
+        "case",
+        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
+        "#1d4ed8",
+        "#4b5563",
+      ],
+      "line-width": [
+        "case",
+        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
+        2.8,
+        1.4,
+      ],
+    },
+  };
+
+  function handleMouseMove(event: MapLayerMouseEvent) {
+    if (!isBundeslandMode) {
+      return;
+    }
+
+    const feature = event.features?.[0] as GermanyStateFeature | undefined;
+    setHoveredBundesland(feature?.properties?.NAME_1 ?? null);
+  }
+
+  function handleMouseLeave() {
+    setHoveredBundesland(null);
+  }
+
+  function handleClick(event: MapLayerMouseEvent) {
+    if (!isBundeslandMode) {
+      return;
+    }
+
+    const feature = event.features?.[0] as GermanyStateFeature | undefined;
+    const name = feature?.properties?.NAME_1 ?? null;
+
+    if (name) {
+      selectBundesland(name);
+    }
+  }
+
   return (
     <div className="h-full w-full bg-slate-100">
       <Map
+        dragPan={!isBundeslandMode}
         initialViewState={GERMANY_VIEW_STATE}
+        interactiveLayerIds={isBundeslandMode ? [...INTERACTIVE_LAYER_IDS] : undefined}
         mapStyle="mapbox://styles/mapbox/light-v11"
         mapboxAccessToken={mapboxToken}
+        cursor={isBundeslandMode ? "pointer" : "grab"}
+        onClick={handleClick}
+        onMouseLeave={handleMouseLeave}
+        onMouseMove={handleMouseMove}
         style={{ width: "100%", height: "100%" }}
       >
         <Source id="germany-states" type="geojson" data={statesData}>
-          <Layer {...bundeslandFillLayer} />
-          <Layer {...bundeslandBorderLayer} />
+          <Layer {...fillLayer} />
+          <Layer {...borderLayer} />
         </Source>
       </Map>
     </div>

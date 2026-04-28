@@ -1,0 +1,88 @@
+import type { StatisticsResponse } from "@/lib/mockData";
+
+interface StatsPanelProps {
+  bundesland: string;
+  stats: StatisticsResponse;
+}
+
+export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
+  return (
+    <section className="space-y-5 border-t pt-5">
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Statistics
+        </p>
+        <h3 className="text-lg font-semibold text-foreground">{bundesland}</h3>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-lg border bg-background px-3 py-3">
+          <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+            Beds
+          </p>
+          <p className="mt-2 text-xl font-semibold text-foreground">
+            {stats.total_beds.toLocaleString("en-US")}
+          </p>
+        </div>
+        <div className="rounded-lg border bg-background px-3 py-3">
+          <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+            Cases
+          </p>
+          <p className="mt-2 text-xl font-semibold text-foreground">
+            {stats.total_cases.toLocaleString("en-US")}
+          </p>
+        </div>
+        <div className="rounded-lg border bg-background px-3 py-3">
+          <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+            Hospitals
+          </p>
+          <p className="mt-2 text-xl font-semibold text-foreground">
+            {stats.total_hospitals.toLocaleString("en-US")}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <h4 className="text-sm font-semibold text-foreground">Top diagnoses</h4>
+          <ul className="mt-2 space-y-2">
+            {stats.top_diagnoses.slice(0, 3).map((item) => (
+              <li
+                key={item.icd_code}
+                className="flex items-start justify-between gap-4 rounded-lg border bg-background px-3 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">{item.icd_code}</p>
+                  <p className="text-sm text-muted-foreground">{item.name}</p>
+                </div>
+                <p className="shrink-0 text-sm font-semibold text-foreground">
+                  {item.count.toLocaleString("en-US")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-sm font-semibold text-foreground">Top procedures</h4>
+          <ul className="mt-2 space-y-2">
+            {stats.top_procedures.slice(0, 3).map((item) => (
+              <li
+                key={item.ops_code}
+                className="flex items-start justify-between gap-4 rounded-lg border bg-background px-3 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">{item.ops_code}</p>
+                  <p className="text-sm text-muted-foreground">{item.name}</p>
+                </div>
+                <p className="shrink-0 text-sm font-semibold text-foreground">
+                  {item.count.toLocaleString("en-US")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
