@@ -2,7 +2,7 @@
 
 A university project for analyzing and visualizing German hospital data. The system ingests publicly available hospital quality reports published by German hospitals, enriches them with ICD-10 diagnosis codes and OPS procedure codes, and exposes the data through a REST API.
 
-> **Note:** The `data_sets/` folder is nearly empty in this repository. The raw XML hospital reports, ICD, and OPS classification files are too large to commit to git. You will need to source and place them manually — see the ingestion docs for details.
+> **Note:** The `data_sets/` folder is nearly empty in this repository. The raw XML hospital reports, ICD, and OPS classification files are too large to commit to git. You will need to source and place them manually — see [ingestion/README.md](ingestion/README.md) for details.
 
 ---
 
@@ -18,10 +18,19 @@ A university project for analyzing and visualizing German hospital data. The sys
 
 ## Architecture
 
+Everything runs containerised via Docker Compose. A single `docker compose up` starts all services — no manual service setup required.
+
+```
+docker compose up
+  ├── api        → FastAPI backend     → localhost:8000
+  ├── database   → PostgreSQL/PostGIS  → localhost:5433
+  └── pgadmin    → PgAdmin 4           → localhost:5050
+```
+
 ```
 data-science/
 ├── backend/       # FastAPI REST API (hospitals, departments, diagnoses, procedures)
-├── ingestion/     # Data pipeline (hospital reports, ICD codes, OPS codes)
+├── ingestion/     # Data pipelines (hospital reports, ICD codes, OPS codes)
 ├── shared/        # SQLAlchemy models, database setup, config
 ├── frontend/      # (planned — not yet implemented)
 ├── alembic/       # Database migration scripts
@@ -32,51 +41,45 @@ data-science/
 - Python 3.12, FastAPI, SQLAlchemy 2.0 (async), Pydantic v2
 - PostgreSQL 18 + PostGIS (geospatial queries)
 - Alembic (migrations), UV (package manager)
-- Docker Compose for local services
+- Docker Compose for orchestration
 
 ---
 
 ## Prerequisites
 
 - [Docker](https://www.docker.com/) and Docker Compose
-- [UV](https://github.com/astral-sh/uv) (Python package manager)
-- A Google Maps API key (for geocoding hospital addresses)
+- [UV](https://github.com/astral-sh/uv) (Python package manager — for running ingestion scripts locally)
+- A Google Maps API key (required for geocoding hospital addresses during ingestion)
 
 ---
 
 ## Setup & Running
 
-### 1. Environment configuration
-
-Copy the example env and fill in your values:
+### 1. Configure environment
 
 ```bash
 cp .env.example .env
 ```
 
-Key variables:
+Then open `.env` and set your `GOOGLE_MAPS_API_KEY`. Everything else works with the defaults.
 
-| Variable | Description |
-|---|---|
-| `DATABASE_USER` | PostgreSQL username |
-| `DATABASE_PASSWORD` | PostgreSQL password |
-| `DB_NAME` | Database name |
-| `DATABASE_PORT` | Host-exposed port (default: `5433`) |
-| `GOOGLE_MAPS_API_KEY` | Required for hospital geocoding |
-| `DB_HOST_ASYNC_CONNECTION` | Hostname for async DB driver (use `database` inside Docker) |
-
-### 2. Start the database
+### 2. Start all services
 
 ```bash
-docker compose up -d
+docker compose up
 ```
 
-This starts:
-- **PostgreSQL + PostGIS** on port `5433`
-- **PgAdmin 4** on port `5050` (login: `admin@admin.com` / `admin`)
-- **FastAPI backend** on port `8000` (with live reload)
+This starts the database, the API, and PgAdmin in one go. The API is live at [http://localhost:8000](http://localhost:8000) with interactive docs at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+| Service | URL | Credentials |
+|---|---|---|
+| FastAPI API | [localhost:8000](http://localhost:8000) | — |
+| PgAdmin | [localhost:5050](http://localhost:5050) | `admin@admin.com` / `admin` |
+| PostgreSQL | `localhost:5433` | see `.env` |
 
 ### 3. Run database migrations
+
+Only needed on first start or after pulling new migrations:
 
 ```bash
 alembic upgrade head
@@ -84,32 +87,24 @@ alembic upgrade head
 
 ### 4. Run data ingestion
 
-Ingestions must be run in this order — hospital data first, then lookup codes.
+Place the source files into `data_sets/` (see [ingestion/README.md](ingestion/README.md)), then run the pipelines in this order:
 
-**Hospital reports** (reads from `data_sets/hospital_report/json/`):
-```bash
-python -m ingestion.HostpitalReportIngestion
-```
-
-**ICD-10 diagnosis codes** (reads from `data_sets/icd/`):
+**ICD-10 diagnosis codes:**
 ```bash
 uv run -m ingestion.icd.main
 ```
 
-**OPS procedure codes** (reads from `data_sets/ops/`):
+**OPS procedure codes:**
 ```bash
 uv run -m ingestion.ops.main
 ```
 
-### 5. Start the API (standalone, without Docker)
-
+**Hospital reports:**
 ```bash
-uv run -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+python -m ingestion.HostpitalReportIngestion
 ```
 
-API docs are available at [http://localhost:8000/docs](http://localhost:8000/docs).
-
-### 6. Run tests
+### 5. Run tests
 
 ```bash
 uv run --python 3.12 pytest

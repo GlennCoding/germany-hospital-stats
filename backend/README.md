@@ -9,11 +9,13 @@ Interactive API docs are served at [http://localhost:8000/docs](http://localhost
 ## Running
 
 **Via Docker Compose** (recommended — includes live reload):
+
 ```bash
 docker compose up
 ```
 
 **Standalone:**
+
 ```bash
 uv run -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```
@@ -38,14 +40,14 @@ backend/
 
 Each module contains:
 
-| File | Role |
-|---|---|
-| `router.py` | FastAPI route definitions and request/response types |
-| `service.py` | Business logic — orchestrates calls to the repository |
-| `repository.py` | Database queries (SQLAlchemy async) |
-| `dependencies.py` | FastAPI `Depends()` wiring |
-| `types/` | Pydantic response models (DTOs) |
-| `exceptions.py` | Module-specific HTTP exceptions |
+| File              | Role                                                  |
+| ----------------- | ----------------------------------------------------- |
+| `router.py`       | FastAPI route definitions and request/response types  |
+| `service.py`      | Business logic — orchestrates calls to the repository |
+| `repository.py`   | Database queries (SQLAlchemy async)                   |
+| `dependencies.py` | FastAPI `Depends()` wiring                            |
+| `types/`          | Pydantic response models (DTOs)                       |
+| `exceptions.py`   | Module-specific HTTP exceptions                       |
 
 ---
 
@@ -53,18 +55,18 @@ Each module contains:
 
 ### Hospitals `/hospitals`
 
-| Method | Path | Description |
-|---|---|---|
-| GET | `/` | All hospitals (lightweight — for map rendering) |
-| GET | `/search` | Full-text search by name, town, or postal code |
-| GET | `/years` | List of years available in the dataset |
-| GET | `/geo/nearest` | Nearest hospitals to a lat/lon point |
-| GET | `/geo/radius` | Hospitals within a given radius (km) |
-| GET | `/{id}` | Hospital detail |
-| GET | `/{id}/years` | All yearly snapshots for a hospital |
-| GET | `/{id}/years/latest` | Most recent yearly snapshot |
-| GET | `/{id}/years/{year}` | Snapshot for a specific year |
-| GET | `/{id}/trend` | Time-series trend (beds, cases across years) |
+| Method | Path                 | Description                                     |
+| ------ | -------------------- | ----------------------------------------------- |
+| GET    | `/`                  | All hospitals (lightweight — for map rendering) |
+| GET    | `/search`            | Full-text search by name, town, or postal code  |
+| GET    | `/years`             | List of years available in the dataset          |
+| GET    | `/geo/nearest`       | Nearest hospitals to a lat/lon point            |
+| GET    | `/geo/radius`        | Hospitals within a given radius (km)            |
+| GET    | `/{id}`              | Hospital detail                                 |
+| GET    | `/{id}/years`        | All yearly snapshots for a hospital             |
+| GET    | `/{id}/years/latest` | Most recent yearly snapshot                     |
+| GET    | `/{id}/years/{year}` | Snapshot for a specific year                    |
+| GET    | `/{id}/trend`        | Time-series trend (beds, cases across years)    |
 
 ### Departments `/departments`
 
@@ -81,12 +83,3 @@ OPS procedure code lookup and term search.
 ### Statistics `/statistics`
 
 Aggregated hospital-level statistics.
-
----
-
-## Key design decisions
-
-- **Async throughout** — all DB access uses `asyncpg` to keep requests non-blocking under concurrent load.
-- **Repository pattern** — raw SQL/SQLAlchemy queries are isolated in `repository.py`, keeping services testable without a database.
-- **PostGIS for geo-queries** — nearest-neighbor and radius queries run as native PostGIS spatial queries, not in-Python filtering.
-- **CORS** — currently allows all origins (`*`). Restrict this before any public deployment.
