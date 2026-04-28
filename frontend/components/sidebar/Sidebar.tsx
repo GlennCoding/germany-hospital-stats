@@ -1,0 +1,111 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { MapPinned, Search, SlidersHorizontal, Stethoscope } from "lucide-react";
+import { BundeslandPanel } from "@/components/sidebar/BundeslandPanel";
+import { CustomRegionPanel } from "@/components/sidebar/CustomRegionPanel";
+import { ICDSearchPanel } from "@/components/sidebar/ICDSearchPanel";
+import { OPSSearchPanel } from "@/components/sidebar/OPSSearchPanel";
+import { cn } from "@/lib/utils";
+import { useFilterStore } from "@/store/useFilterStore";
+import type { RegionMode, SidebarPanel } from "@/types";
+
+interface NavItem {
+  label: string;
+  panel: SidebarPanel;
+  icon: ReactNode;
+  regionMode?: RegionMode;
+}
+
+const navItems: NavItem[] = [
+  {
+    label: "Bundesland",
+    panel: "bundesland",
+    icon: <MapPinned className="size-4" />,
+    regionMode: "bundesland",
+  },
+  {
+    label: "Custom Region",
+    panel: "customRegion",
+    icon: <SlidersHorizontal className="size-4" />,
+    regionMode: "customRegion",
+  },
+  {
+    label: "ICD Search",
+    panel: "icdSearch",
+    icon: <Search className="size-4" />,
+  },
+  {
+    label: "OPS Search",
+    panel: "opsSearch",
+    icon: <Stethoscope className="size-4" />,
+  },
+];
+
+const panelContent: Record<SidebarPanel, ReactNode> = {
+  bundesland: <BundeslandPanel />,
+  customRegion: <CustomRegionPanel />,
+  icdSearch: <ICDSearchPanel />,
+  opsSearch: <OPSSearchPanel />,
+};
+
+export function Sidebar() {
+  const activeSidebarPanel = useFilterStore((state) => state.activeSidebarPanel);
+  const setActiveSidebarPanel = useFilterStore(
+    (state) => state.setActiveSidebarPanel,
+  );
+  const setRegionMode = useFilterStore((state) => state.setRegionMode);
+
+  function handleSelect(item: NavItem) {
+    setActiveSidebarPanel(item.panel);
+
+    if (item.regionMode) {
+      setRegionMode(item.regionMode);
+    }
+  }
+
+  return (
+    <aside className="flex h-full w-[380px] shrink-0 flex-col border-r bg-card">
+      <div className="border-b px-6 py-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Hospital Map App
+        </p>
+        <h1 className="mt-3 text-2xl font-semibold text-foreground">
+          Explore Germany
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Switch between region views and search workflows from a single control
+          surface.
+        </p>
+      </div>
+
+      <nav className="border-b px-4 py-4">
+        <ul className="space-y-2">
+          {navItems.map((item) => {
+            const isActive = item.panel === activeSidebarPanel;
+
+            return (
+              <li key={item.panel}>
+                <button
+                  type="button"
+                  onClick={() => handleSelect(item)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm font-medium transition-colors",
+                    isActive
+                      ? "border-primary/20 bg-primary/10 text-primary"
+                      : "border-transparent bg-background text-foreground hover:border-border hover:bg-accent hover:text-accent-foreground",
+                  )}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="flex-1 px-6 py-6">{panelContent[activeSidebarPanel]}</div>
+    </aside>
+  );
+}
