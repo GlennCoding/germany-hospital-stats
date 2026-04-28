@@ -41,6 +41,8 @@ class HospitalReportEntity(BaseModel):
     partial_inpatient_cases: int = 0
     outpatient_cases: int = 0
 
+    state: str
+
     latitude: float
     longitude: float
 

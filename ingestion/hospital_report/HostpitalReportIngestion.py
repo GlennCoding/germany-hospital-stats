@@ -347,7 +347,7 @@ class HostpitalReportIngestion:
 
             # map dto to entity
             hospital_report_entity = map_hospital_report_dto_to_entity(
-                validated_hospital_dto, hospital_report_year, latitude= response.lat, longitude= response.lng
+                validated_hospital_dto, hospital_report_year, latitude= response.lat, longitude= response.lng, bundesland=response.bundesland
             )
 
         except Exception as e:

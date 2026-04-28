@@ -10,7 +10,7 @@ class Hospital_Year(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     hospital_id: Mapped[int] = mapped_column(ForeignKey("hospitals.id"), index=True)
     name: Mapped[str] = mapped_column()
-    year: Mapped[int] = mapped_column()
+    year: Mapped[int] = mapped_column(index=True)
     street: Mapped[str] = mapped_column()
     house_number: Mapped[str] = mapped_column()
     postal_code: Mapped[str] = mapped_column()
@@ -22,6 +22,7 @@ class Hospital_Year(Base):
     inpatient_cases: Mapped[int] = mapped_column(default=0)
     partial_inpatient_cases: Mapped[int] = mapped_column(default=0)
     outpatient_cases: Mapped[int] = mapped_column(default=0)
+    state: Mapped[str|None] = mapped_column(index=True, nullable=True)
 
     latitude: Mapped[float] = mapped_column()
     longitude: Mapped[float] = mapped_column()
