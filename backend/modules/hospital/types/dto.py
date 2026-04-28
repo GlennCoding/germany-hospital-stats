@@ -3,7 +3,7 @@ from typing import Optional
 
 
 class HospitalMapDTO(BaseModel):
-    """Schlankes DTO nur für die Map-Ansicht."""
+    """DTO for map rendering"""
     hospital_year_id: int
     hospital_id: int
     ik_number: int
@@ -16,13 +16,13 @@ class HospitalMapDTO(BaseModel):
 
 
 class HospitalDetailDTO(BaseModel):
-    """Einzelnes Hospital mit ik_number."""
+    """Single Hospital"""
     id: int
     ik_number: int
 
 
 class HospitalYearDTO(BaseModel):
-    """Vollständiger Jahres-Snapshot."""
+    """Hospital year snapshot"""
     id: int
     hospital_id: int
     ik_number: int
@@ -45,6 +45,7 @@ class HospitalYearDTO(BaseModel):
 
 
 class TrendPointDTO(BaseModel):
+    """Hospital Year Data"""
     year: int
     bed_count: int
     inpatient_cases: int
@@ -53,6 +54,7 @@ class TrendPointDTO(BaseModel):
 
 
 class NearestHospitalDTO(BaseModel):
+    """Gets returned from Geo query"""
     hospital_year_id: int
     hospital_id: int
     ik_number: int
@@ -66,6 +68,7 @@ class NearestHospitalDTO(BaseModel):
 
 
 class RadiusResultDTO(BaseModel):
+    """All hospitals in given radius"""
     total: int
     lat: float
     lon: float
