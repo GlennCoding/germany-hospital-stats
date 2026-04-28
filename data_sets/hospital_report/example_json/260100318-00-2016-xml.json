@@ -1,0 +1,2282 @@
+{
+  "Qualitaetsbericht": {
+    "Einleitung": {
+      "Datensatz": {
+        "Datum": "2017-11-09",
+        "Uhrzeit": "13:10:28",
+        "Sprache": "deutsch"
+      },
+      "Software": {
+        "Hersteller": "ID GmbH & Co KGaA",
+        "Produktname": "ID EFIX Qualitätsbericht",
+        "Version": "3.11.39.2115"
+      },
+      "Verantwortlicher_Erstellung": {
+        "Kontakt_Person_lang": {
+          "Person": {
+            "Vorname": "Anja",
+            "Nachname": "Lembrecht",
+            "Funktion_Arbeitsschwerpunkt": "Leiterin Koordinatorin Qualitätsmanagement"
+          },
+          "Telefon": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "106"
+          },
+          "Fax": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "109"
+          },
+          "Email": "qualitaetsmanagement@drk-hahnknuell.de"
+        }
+      },
+      "Verantwortlicher_Krankenhausleitung": {
+        "Kontakt_Person_lang": {
+          "Person": {
+            "Vorname": "Sven",
+            "Nachname": "Lorenz",
+            "Funktion_Arbeitsschwerpunkt": "Geschäftsführer"
+          },
+          "Telefon": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "0"
+          },
+          "Fax": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "109"
+          },
+          "Email": "sven.lorenz@drk-nms.de"
+        }
+      },
+      "URL_Homepage_Krankenhaus": "https://www.drk-hahnknuell.de",
+      "URL_Weitere_Informationen": "https://www.tagesklinik-nms.de",
+      "Weiterfuehrende_Links": {
+        "Link": {
+          "URL": "https://friedrich-ebert-krankenhaus.de"
+        }
+      }
+    },
+    "Krankenhaus": {
+      "Kontaktdaten": {
+        "Name": "DRK-Fachklinik Hahnknüll gGmbH",
+        "IK": "260100318",
+        "IK_Weitere": "510101592",
+        "Standortnummer": "00",
+        "Kontakt_Zugang": {
+          "Strasse": "Hahnknüll",
+          "Hausnummer": "58",
+          "Postleitzahl": "24537",
+          "Ort": "Neumünster",
+          "URL_Zugang": "https://www.drk-hahnknuell.de"
+        },
+        "Kontakt_Adresse": {
+          "Postfach": "2303",
+          "Postleitzahl": "24513",
+          "Ort": "Neumünster"
+        },
+        "Aerztliche_Leitung": {
+          "Kontakt_Person_lang": {
+            "Person": {
+              "Titel": "Prof. Dr.med.",
+              "Vorname": "H. C.",
+              "Nachname": "Hansen",
+              "Funktion_Arbeitsschwerpunkt": "ärztlicher Direktor"
+            },
+            "Telefon": {
+              "Vorwahl": "04321",
+              "Rufnummer": "905",
+              "Durchwahl": "212"
+            },
+            "Fax": {
+              "Vorwahl": "04321",
+              "Rufnummer": "905",
+              "Durchwahl": "111"
+            },
+            "Email": "fachklinik@drk-hahnknuell.de"
+          }
+        },
+        "Pflegedienstleitung": {
+          "Kontakt_Person_lang": {
+            "Person": {
+              "Vorname": "Barbara",
+              "Nachname": "Schnaedelbach",
+              "Funktion_Arbeitsschwerpunkt": "Pflegedienstleitung"
+            },
+            "Telefon": {
+              "Vorwahl": "04321",
+              "Rufnummer": "905",
+              "Durchwahl": "206"
+            },
+            "Fax": {
+              "Vorwahl": "04321",
+              "Rufnummer": "905",
+              "Durchwahl": "109"
+            },
+            "Email": "pflegedienstleitung@drk-hahnknuell.de"
+          }
+        },
+        "Verwaltungsleitung": {
+          "Kontakt_Person_lang": {
+            "Person": {
+              "Vorname": "Sven",
+              "Nachname": "Lorenz",
+              "Funktion_Arbeitsschwerpunkt": "Geschäftsführer"
+            },
+            "Telefon": {
+              "Vorwahl": "04321",
+              "Rufnummer": "905",
+              "Durchwahl": "0"
+            },
+            "Fax": {
+              "Vorwahl": "04321",
+              "Rufnummer": "905",
+              "Durchwahl": "109"
+            },
+            "Email": "sven.lorenz@drk-nms.de"
+          }
+        }
+      }
+    },
+    "Einziger_Standort": null,
+    "Krankenhaustraeger": {
+      "Name": "DRK-Fachklinik Hahnknüll gGmbH",
+      "Krankenhaustraeger_Art": {
+        "Art": "freigemeinnützig"
+      }
+    },
+    "Psychiatrisches_Krankenhaus": null,
+    "Anzahl_Betten": "30",
+    "Fallzahlen": {
+      "Vollstationaere_Fallzahl": "324",
+      "Teilstationaere_Fallzahl": "0",
+      "Ambulante_Fallzahl": "540"
+    },
+    "Medizinisch_Pflegerische_Leistungsangebote": {
+      "MP_Leistungsangebot": [
+        {
+          "MP_Schluessel": "MP02",
+          "Erlaeuterungen": "Angebot der NADA-Akkupunktur"
+        },
+        {
+          "MP_Schluessel": "MP03"
+        },
+        {
+          "MP_Schluessel": "MP04"
+        },
+        {
+          "MP_Schluessel": "MP06"
+        },
+        {
+          "MP_Schluessel": "MP11",
+          "Erlaeuterungen": "z. B. Feldenkrais, Eurhythmie, Tanztherapie"
+        },
+        {
+          "MP_Schluessel": "MP13"
+        },
+        {
+          "MP_Schluessel": "MP14",
+          "Erlaeuterungen": "z. B. bei Diabetes mellitus"
+        },
+        {
+          "MP_Schluessel": "MP15"
+        },
+        {
+          "MP_Schluessel": "MP16"
+        },
+        {
+          "MP_Schluessel": "MP21"
+        },
+        {
+          "MP_Schluessel": "MP23"
+        },
+        {
+          "MP_Schluessel": "MP26"
+        },
+        {
+          "MP_Schluessel": "MP27"
+        },
+        {
+          "MP_Schluessel": "MP32",
+          "Erlaeuterungen": "z. B. Erweiterte Ambulante Physiotherapie (EAP), Krankengymnastik am Gerät/med. Trainingstherapie"
+        },
+        {
+          "MP_Schluessel": "MP39",
+          "Erlaeuterungen": "z. B. Beratung zur Sturzprophylaxe"
+        },
+        {
+          "MP_Schluessel": "MP47"
+        },
+        {
+          "MP_Schluessel": "MP51",
+          "Erlaeuterungen": "z. B. spezielle Versorgung chronischer Wunden wie Dekubitus und Ulcus cruris"
+        },
+        {
+          "MP_Schluessel": "MP52"
+        },
+        {
+          "MP_Schluessel": "MP56"
+        },
+        {
+          "MP_Schluessel": "MP59"
+        },
+        {
+          "MP_Schluessel": "MP63"
+        },
+        {
+          "MP_Schluessel": "MP64",
+          "Erlaeuterungen": "z. B. Besichtigungen und Führungen (Kreißsaal, Hospiz etc.), Vorträge, Informationsveranstaltungen"
+        },
+        {
+          "MP_Schluessel": "MP68"
+        }
+      ]
+    },
+    "Nicht_Medizinische_Leistungsangebote": {
+      "NM_Leistungsangebot": [
+        {
+          "NM_Schluessel": "NM01"
+        },
+        {
+          "NM_Schluessel": "NM02",
+          "Erlaeuterungen": "z.B. Anzahl"
+        },
+        {
+          "NM_Schluessel": "NM03",
+          "Erlaeuterungen": "z.B. Anzahl"
+        },
+        {
+          "NM_Schluessel": "NM09"
+        },
+        {
+          "NM_Schluessel": "NM10",
+          "Erlaeuterungen": "z.B. Anzahl"
+        },
+        {
+          "NM_Schluessel": "NM11",
+          "Erlaeuterungen": "z.B. Anzahl"
+        },
+        {
+          "NM_Schluessel": "NM30",
+          "Zusatzangaben": {
+            "Parkplatznutzung": {
+              "Kosten_pro_Stunde_Max": "0,00",
+              "Kosten_pro_Tag_Max": "0,00"
+            }
+          },
+          "Erlaeuterungen": "z.B. Link zur Webseite mit aktuellen Preisangaben"
+        },
+        {
+          "NM_Schluessel": "NM60"
+        },
+        {
+          "NM_Schluessel": "NM66",
+          "Zusatzangaben": {
+            "Besondere_Ernaehrungsgewohnheiten": "vegetarische / Vegane Kost\nBerücksichtigung von besonderen Ernährungsgewohnheiten (im Sinne von Kultursensibilität)"
+          },
+          "Erlaeuterungen": "z.B. jüdische/ muslimische Ernährung,  vegetarische/ vegane Küche"
+        },
+        {
+          "NM_Schluessel": "NM68"
+        }
+      ]
+    },
+    "Barrierefreiheit": {
+      "Barrierefreiheit_Aspekt": [
+        {
+          "BF_Schluessel": "BF06"
+        },
+        {
+          "BF_Schluessel": "BF07"
+        },
+        {
+          "BF_Schluessel": "BF08"
+        },
+        {
+          "BF_Schluessel": "BF09"
+        },
+        {
+          "BF_Schluessel": "BF10"
+        },
+        {
+          "BF_Schluessel": "BF11"
+        },
+        {
+          "BF_Schluessel": "BF15"
+        },
+        {
+          "BF_Schluessel": "BF16"
+        },
+        {
+          "BF_Schluessel": "BF17"
+        },
+        {
+          "BF_Schluessel": "BF21"
+        },
+        {
+          "BF_Schluessel": "BF24"
+        },
+        {
+          "BF_Schluessel": "BF25",
+          "Erlaeuterungen": "Dolmetscherdienst kann angefordert werden"
+        }
+      ]
+    },
+    "Personal_des_Krankenhauses": {
+      "Aerzte": {
+        "Aerzte_ohne_Belegaerzte": {
+          "Personalerfassung": {
+            "Anzahl_VK": "4,18",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "2,30"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "1,88"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,52"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "3,66"
+              }
+            }
+          },
+          "Fachaerzte": {
+            "Personalerfassung": {
+              "Anzahl_VK": "3,27",
+              "Beschaeftigungsverhaeltnis": {
+                "Personal_mit_direktem_BV": {
+                  "Anzahl_VK": "2,25"
+                },
+                "Personal_ohne_direktem_BV": {
+                  "Anzahl_VK": "1,02"
+                }
+              },
+              "Versorgungsform": {
+                "Ambulante_Versorgung": {
+                  "Anzahl_VK": "0,52"
+                },
+                "Stationaere_Versorgung": {
+                  "Anzahl_VK": "2,75"
+                }
+              }
+            }
+          },
+          "Massgebliche_tarifliche_Wochenarbeitszeit": "40,00"
+        },
+        "Belegaerzte": {
+          "Anzahl": "0"
+        }
+      },
+      "Pflegekraefte": {
+        "Gesundheits_Krankenpfleger": {
+          "Personalerfassung": {
+            "Anzahl_VK": "4,89",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "4,89"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "4,89"
+              }
+            }
+          },
+          "Personalerfassung_ohne_Fachabteilungszuordnung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Gesundheits_Kinderkrankenpfleger": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,68",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,68"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,68"
+              }
+            }
+          },
+          "Personalerfassung_ohne_Fachabteilungszuordnung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Altenpfleger": {
+          "Personalerfassung": {
+            "Anzahl_VK": "9,79",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "9,79"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "9,79"
+              }
+            }
+          },
+          "Personalerfassung_ohne_Fachabteilungszuordnung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Krankenpflegehelfer": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,81",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,81"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,81"
+              }
+            }
+          },
+          "Personalerfassung_ohne_Fachabteilungszuordnung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Pflegehelfer": {
+          "Personalerfassung": {
+            "Anzahl_VK": "2,82",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "2,82"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "2,82"
+              }
+            }
+          },
+          "Personalerfassung_ohne_Fachabteilungszuordnung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Massgebliche_tarifliche_Wochenarbeitszeit": "38,50"
+      },
+      "Ausgewaehltes_Therapeutisches_Personal_Psycho": {
+        "Diplom_Psychologen": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,83",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,83"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,83"
+              }
+            }
+          }
+        },
+        "Klinische_Neuropsychologen": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Psychologische_Psychotherapeuten": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Kinder_Jugendlichenpsychotherapeuten": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Psychotherapeuten_in_Ausbildung_waehrend_Taetigkeit": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,00",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,00"
+              }
+            }
+          }
+        },
+        "Ergotherapeuten": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,50",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,50"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,50"
+              }
+            }
+          }
+        },
+        "Physiotherapeuten": {
+          "Personalerfassung": {
+            "Anzahl_VK": "1,85",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "1,85"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "1,85"
+              }
+            }
+          }
+        },
+        "Sozialpaedagogen": {
+          "Personalerfassung": {
+            "Anzahl_VK": "0,75",
+            "Beschaeftigungsverhaeltnis": {
+              "Personal_mit_direktem_BV": {
+                "Anzahl_VK": "0,75"
+              },
+              "Personal_ohne_direktem_BV": {
+                "Anzahl_VK": "0,00"
+              }
+            },
+            "Versorgungsform": {
+              "Ambulante_Versorgung": {
+                "Anzahl_VK": "0,00"
+              },
+              "Stationaere_Versorgung": {
+                "Anzahl_VK": "0,75"
+              }
+            }
+          }
+        }
+      },
+      "Spezielles_Therapeutisches_Personal": {
+        "Therapeutisches_Personal": [
+          {
+            "SP_Schluessel": "SP05",
+            "Personalerfassung": {
+              "Anzahl_VK": "0,20",
+              "Beschaeftigungsverhaeltnis": {
+                "Personal_mit_direktem_BV": {
+                  "Anzahl_VK": "0,81"
+                },
+                "Personal_ohne_direktem_BV": {
+                  "Anzahl_VK": "0,00"
+                }
+              },
+              "Versorgungsform": {
+                "Ambulante_Versorgung": {
+                  "Anzahl_VK": "0,00"
+                },
+                "Stationaere_Versorgung": {
+                  "Anzahl_VK": "0,81"
+                }
+              }
+            }
+          },
+          {
+            "SP_Schluessel": "SP13",
+            "Personalerfassung": {
+              "Anzahl_VK": "0,30",
+              "Beschaeftigungsverhaeltnis": {
+                "Personal_mit_direktem_BV": {
+                  "Anzahl_VK": "0,30"
+                },
+                "Personal_ohne_direktem_BV": {
+                  "Anzahl_VK": "0,00"
+                }
+              },
+              "Versorgungsform": {
+                "Ambulante_Versorgung": {
+                  "Anzahl_VK": "0,00"
+                },
+                "Stationaere_Versorgung": {
+                  "Anzahl_VK": "0,30"
+                }
+              }
+            }
+          },
+          {
+            "SP_Schluessel": "SP23",
+            "Personalerfassung": {
+              "Anzahl_VK": "0,83",
+              "Beschaeftigungsverhaeltnis": {
+                "Personal_mit_direktem_BV": {
+                  "Anzahl_VK": "0,83"
+                },
+                "Personal_ohne_direktem_BV": {
+                  "Anzahl_VK": "0,00"
+                }
+              },
+              "Versorgungsform": {
+                "Ambulante_Versorgung": {
+                  "Anzahl_VK": "0,00"
+                },
+                "Stationaere_Versorgung": {
+                  "Anzahl_VK": "0,83"
+                }
+              }
+            }
+          },
+          {
+            "SP_Schluessel": "SP26",
+            "Personalerfassung": {
+              "Anzahl_VK": "0,75",
+              "Beschaeftigungsverhaeltnis": {
+                "Personal_mit_direktem_BV": {
+                  "Anzahl_VK": "0,75"
+                },
+                "Personal_ohne_direktem_BV": {
+                  "Anzahl_VK": "0,00"
+                }
+              },
+              "Versorgungsform": {
+                "Ambulante_Versorgung": {
+                  "Anzahl_VK": "0,00"
+                },
+                "Stationaere_Versorgung": {
+                  "Anzahl_VK": "0,75"
+                }
+              }
+            }
+          },
+          {
+            "SP_Schluessel": "SP31",
+            "Personalerfassung": {
+              "Anzahl_VK": "0,35",
+              "Beschaeftigungsverhaeltnis": {
+                "Personal_mit_direktem_BV": {
+                  "Anzahl_VK": "0,35"
+                },
+                "Personal_ohne_direktem_BV": {
+                  "Anzahl_VK": "0,00"
+                }
+              },
+              "Versorgungsform": {
+                "Ambulante_Versorgung": {
+                  "Anzahl_VK": "0,00"
+                },
+                "Stationaere_Versorgung": {
+                  "Anzahl_VK": "0,35"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "Umgang_mit_Risiken_in_der_Patientenversorgung": {
+      "Verantwortliche_Person_Qualitaetsmanagement": {
+        "Kontakt_Person_lang": {
+          "Person": {
+            "Vorname": "Anja",
+            "Nachname": "Lembrecht",
+            "Funktion_Arbeitsschwerpunkt": "Koordinatorin Leiterin Qualitätsmanagement"
+          },
+          "Telefon": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "106"
+          },
+          "Fax": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "109"
+          },
+          "Email": "qualitaetsmanagement@drk-hahnknuell.de"
+        }
+      },
+      "Lenkungsgremium_Qualitaetsmanagement": {
+        "Lenkungsgremium": {
+          "Beteiligte_Abteilungen_Funktionsbereiche": "Stationsleitungen Fachklinik\nVerwaltung\nHauswirtschaft\nKüche\nHaustechnik\nPflegedienstleitung\nÄrzte",
+          "Tagungsfrequenz": "quartalsweise"
+        }
+      },
+      "Verantwortliche_Person_Risikomanagement": {
+        "Kontakt_Person_lang": {
+          "Person": {
+            "Vorname": "Anja",
+            "Nachname": "Lembrecht",
+            "Funktion_Arbeitsschwerpunkt": "Koordinatorin Leiterin Qualitätsmanagement"
+          },
+          "Telefon": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "106"
+          },
+          "Fax": {
+            "Vorwahl": "04321",
+            "Rufnummer": "905",
+            "Durchwahl": "109"
+          },
+          "Email": "qualitaetsmanagement@drk-hahnknuell.de"
+        }
+      },
+      "Lenkungsgremium_Risikomanagement": {
+        "Lenkungsgremium": {
+          "Beteiligte_Abteilungen_Funktionsbereiche": "Stationsleitungen Fachklinik\nVerwaltung\nHauswirtschaft\nKüche\nHaustechnik\nPflegedienstleitung\nÄrzte",
+          "Tagungsfrequenz": "quartalsweise"
+        }
+      },
+      "Instrumente_Massnahmen_Risikomanagement": {
+        "Instrument_Massnahme": [
+          {
+            "RM_Schluessel": "RM01",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM02"
+          },
+          {
+            "RM_Schluessel": "RM04",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM06",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM07",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM08",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM10",
+            "Zusatzangaben_RM": {
+              "Fallbesprechungen_Konferenzen": {
+                "Fallbesprechung_Konferenz": {
+                  "Art": "Qualitätszirkel"
+                }
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM11",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          },
+          {
+            "RM_Schluessel": "RM12"
+          },
+          {
+            "RM_Schluessel": "RM18",
+            "Zusatzangaben_RM": {
+              "SOP": {
+                "Name": "DENQP (Expertenstandards) lfd. Evualation",
+                "Datum": "2017-03-15"
+              }
+            }
+          }
+        ]
+      },
+      "Einrichtungsinternes_Fehlermeldesystem": {
+        "Tagungsgremium": {
+          "Tagungsfrequenz": "jährlich"
+        },
+        "Massnahmen": "Zeitnahe Umsetzung eingehender Fehlermeldungen sowohl aus dem Mitarbeiterkreis wie von Patientinnen und Patienten",
+        "Fehlermeldesystem_intern": {
+          "System_intern": [
+            {
+              "IF_Schluessel": "IF01",
+              "Zusatzangaben_IF": {
+                "Datum": "2017-02-15"
+              }
+            },
+            {
+              "IF_Schluessel": "IF02",
+              "Zusatzangaben_IF": {
+                "Frequenz": "jährlich"
+              }
+            },
+            {
+              "IF_Schluessel": "IF03",
+              "Zusatzangaben_IF": {
+                "Frequenz": "jährlich"
+              }
+            }
+          ]
+        }
+      },
+      "Einrichtungsuebergreifendes_Fehlermeldesystem": {
+        "Fehlermeldesystem_uebergreifend": {
+          "System_uebergreifend": [
+            {
+              "EF_Schluessel": "EF02"
+            },
+            {
+              "EF_Schluessel": "EF03"
+            }
+          ]
+        },
+        "Tagungsgremium": {
+          "Tagungsfrequenz": "jährlich"
+        }
+      },
+      "Hygienepersonal": {
+        "Krankenhaushygieniker": {
+          "Anzahl": "1"
+        },
+        "Hygienebeauftragte_Aerzte": {
+          "Hygienepersonalerfassung": {
+            "Anzahl": "1"
+          }
+        },
+        "Hygienefachkraefte": {
+          "Hygienepersonalerfassung": {
+            "Anzahl": "1"
+          }
+        },
+        "Hygienebeauftragte_Pflege": {
+          "Hygienepersonalerfassung": {
+            "Anzahl": "1"
+          }
+        },
+        "Hygienekommission_eingerichtet": {
+          "Kontakt_Person_kurz": {
+            "Person": {
+              "Vorname": "Bärbel",
+              "Nachname": "Schuler",
+              "Funktion_Arbeitsschwerpunkt": "Fachkrankenschwester für Krankenhaushygiene, Qualitätsberaterin im Gesundheitswesen"
+            },
+            "Telefon": {
+              "Vorwahl": "040",
+              "Rufnummer": "692086",
+              "Durchwahl": "41"
+            },
+            "Fax": {
+              "Vorwahl": "040",
+              "Rufnummer": "692086",
+              "Durchwahl": "42"
+            },
+            "Email": "info@hygieia-med.com"
+          },
+          "Tagungsfrequenz": "halbjährlich"
+        }
+      },
+      "Weitere_Informationen_Hygiene": {
+        "Hygienestandard_ZVK": {
+          "Standard_Hygiene_ZVK_liegt_vor": {
+            "Standard_thematisiert": {
+              "Hygienische_Haendedesinfektion": "0",
+              "Hautdesinfektion": "0",
+              "Beachtung_Einwirkzeit": "0",
+              "Anwendung_weiterer_Hygienemassnahmen": {
+                "Sterile_Handschuhe": "1",
+                "Steriler_Kittel": "1",
+                "Kopfhaube": "2",
+                "Mund_Nasen_Schutz": "2",
+                "Steriles_Abdecktuch": "1"
+              }
+            },
+            "Standard_autorisiert": "0"
+          },
+          "Standard_Liegedauer_ZVK_trifft_nicht_zu": null
+        },
+        "Antibiotikaprophylaxe_Antibiotikatherapie": {
+          "Leitlinie_Antibiotikatherapie_liegt_vor": {
+            "Leitlinie_Resistenzlage_angepasst": "0",
+            "Leitlinie_autorisiert": "0"
+          },
+          "Standard_perioperative_Antibiotikaprophylaxe_trifft_nicht_zu": null
+        },
+        "Umgang_Wunden": {
+          "Standard_Wunderversorgung_Verbandwechsel_liegt_vor": {
+            "Standard_thematisiert": {
+              "Hygienische_Haendedesinfektion": "0",
+              "Verbandwechsel_aseptische_Bedingungen": "0",
+              "Antiseptische_Behandlung_infizierte_Wunden": "0",
+              "Pruefung_Notwendigkeit_Wundauflage": "0",
+              "Meldung_Wundinfektion": "0"
+            },
+            "Standard_autorisiert": "0"
+          }
+        },
+        "Haendedesinfektion": {
+          "Haendedesinfektionsmittelverbrauch_wurde_nicht_erhoben": null
+        },
+        "Umgang_Patienten_MRE": {
+          "Standardisierte_Information_MRSA": "0",
+          "Informationsmanagement_MRSA": "0",
+          "Risikoadaptives_Aufnahmescreening": "0",
+          "Regelmaessige_Schulungen": "0"
+        },
+        "Hygienebezogenes_Risikomanagement": {
+          "Hygiene_Instrument_Massnahme": [
+            {
+              "HM_Schluessel": "HM05",
+              "Zusatzangaben_HM": {
+                "Frequenz": "jährlich"
+              }
+            },
+            {
+              "HM_Schluessel": "HM09"
+            }
+          ]
+        }
+      },
+      "Beschwerdemanagement": {
+        "Strukturiertes_Beschwerdemanagement": {
+          "Strukturiertes_Beschwerdemanagement_eingefuehrt": null
+        },
+        "Schriftliches_Konzept": {
+          "Schriftliches_Konzept_existiert": null
+        },
+        "Umgang_muendliche_Beschwerden": {
+          "Umgang_muendliche_Beschwerden_geregelt": null
+        },
+        "Umgang_schriftliche_Beschwerden": {
+          "Umgang_schriftliche_Beschwerden_geregelt": null
+        },
+        "Zeitziele_fuer_Rueckmeldung": {
+          "Zeitziele_fuer_Rueckmeldung_definiert": null
+        },
+        "Ansprechpartner": {
+          "Ansprechpersonen": {
+            "Kontakt_Person_lang": {
+              "Person": {
+                "Vorname": "Thorsten",
+                "Nachname": "Fabritz",
+                "Funktion_Arbeitsschwerpunkt": "Personalleiter"
+              },
+              "Telefon": {
+                "Vorwahl": "04321",
+                "Rufnummer": "905",
+                "Durchwahl": "107"
+              },
+              "Fax": {
+                "Vorwahl": "04321",
+                "Rufnummer": "905",
+                "Durchwahl": "109"
+              },
+              "Email": "heimleitung@drk-hahnknuell.de"
+            }
+          },
+          "URL": "https://www.drk-hahnknuell.de"
+        },
+        "Anonyme_Eingabemoeglichkeiten": {
+          "Anonyme_Eingabemoeglichkeiten_existieren": null
+        },
+        "Patientenbefragungen": null,
+        "Einweiserbefragungen": null
+      }
+    },
+    "Apparative_Ausstattung": {
+      "Geraet": [
+        {
+          "AA_Schluessel": "AA08",
+          "Notfallverfuegbarkeit_24h": "0",
+          "Erlaeuterungen": "Schichtbildverfahren im Querschnitt mittels Röntgenstrahlen\nin Kooperation mit dem FEK Friedrich-Ebert-Krankenhaus in Neumünster (Verbringung der Patientinnen und Patienten dorthin)"
+        },
+        {
+          "AA_Schluessel": "AA10",
+          "Notfallverfuegbarkeit_24h": "0",
+          "Erlaeuterungen": "Hirnstrommessung\nin Kooperation mit dem FEK Friedrich-Ebert-Krankenhaus in Neumünster (Verbringung der Patientinnen und Patienten dorthin)"
+        },
+        {
+          "AA_Schluessel": "AA22",
+          "Notfallverfuegbarkeit_24h": "0",
+          "Erlaeuterungen": "Schnittbildverfahren mittels starker Magnetfelder und elektro-magnetischer Wechselfelder\nin Kooperation mit dem FEK Friedrich-Ebert-Krankenhaus in Neumünster (Verbringung der Patientinnen und Patienten dorthin)"
+        }
+      ]
+    },
+    "Organisationseinheiten_Fachabteilungen": {
+      "Organisationseinheit_Fachabteilung": {
+        "Gliederungsnummer": "1",
+        "Name": "DRK-Fachklinik Hahnknüll gGmbH",
+        "Zugaenge": {
+          "Kontakt_Zugang": {
+            "Strasse": "Hahnknüll",
+            "Hausnummer": "58",
+            "Postleitzahl": "24537",
+            "Ort": "Neumünster",
+            "URL_Zugang": "https://www.drk-hahnknuell.de"
+          }
+        },
+        "Zielvereinbarungen": {
+          "Keine_Zielvereinbarung_geschlossen": null
+        },
+        "Fachabteilungsschluessel": {
+          "FA_Schluessel": "2900"
+        },
+        "Medizinische_Leistungsangebote": {
+          "Medizinisches_Leistungsangebot": [
+            {
+              "VA_VU_Schluessel": "VP01",
+              "Erlaeuterungen": "z. B. durch Alkohol oder andere Suchtmittel"
+            },
+            {
+              "VA_VU_Schluessel": "VP02"
+            },
+            {
+              "VA_VU_Schluessel": "VP03"
+            },
+            {
+              "VA_VU_Schluessel": "VP04"
+            },
+            {
+              "VA_VU_Schluessel": "VP05"
+            },
+            {
+              "VA_VU_Schluessel": "VP06"
+            },
+            {
+              "VA_VU_Schluessel": "VP07"
+            },
+            {
+              "VA_VU_Schluessel": "VP09"
+            },
+            {
+              "VA_VU_Schluessel": "VP10"
+            }
+          ]
+        },
+        "Barrierefreiheit": {
+          "Barrierefreiheit_Aspekt": [
+            {
+              "BF_Schluessel": "BF20"
+            },
+            {
+              "BF_Schluessel": "BF22"
+            }
+          ]
+        },
+        "Fallzahlen_OE": {
+          "Vollstationaere_Fallzahl": "324",
+          "Teilstationaere_Fallzahl": "0"
+        },
+        "Hauptdiagnosen": {
+          "Hauptdiagnose": [
+            {
+              "ICD_10": "F20.0",
+              "Fallzahl": "64"
+            },
+            {
+              "ICD_10": "F33.2",
+              "Fallzahl": "56"
+            },
+            {
+              "ICD_10": "F32.2",
+              "Fallzahl": "20"
+            },
+            {
+              "ICD_10": "F60.3",
+              "Fallzahl": "16"
+            },
+            {
+              "ICD_10": "F31.4",
+              "Fallzahl": "10"
+            },
+            {
+              "ICD_10": "F05.1",
+              "Fallzahl": "9"
+            },
+            {
+              "ICD_10": "F10.2",
+              "Fallzahl": "9"
+            },
+            {
+              "ICD_10": "F33.3",
+              "Fallzahl": "9"
+            },
+            {
+              "ICD_10": "F25.2",
+              "Fallzahl": "7"
+            },
+            {
+              "ICD_10": "F61",
+              "Fallzahl": "7"
+            },
+            {
+              "ICD_10": "F22.0",
+              "Fallzahl": "6"
+            },
+            {
+              "ICD_10": "F25.1",
+              "Fallzahl": "6"
+            },
+            {
+              "ICD_10": "F33.1",
+              "Fallzahl": "6"
+            },
+            {
+              "ICD_10": "F43.2",
+              "Fallzahl": "6"
+            },
+            {
+              "ICD_10": "F32.1",
+              "Fallzahl": "4"
+            },
+            {
+              "ICD_10": "F32.3",
+              "Fallzahl": "4"
+            },
+            {
+              "ICD_10": "F43.1",
+              "Fallzahl": "4"
+            },
+            {
+              "ICD_10": "F70.1",
+              "Fallzahl": "4"
+            },
+            {
+              "ICD_10": "F71.1",
+              "Fallzahl": "4"
+            },
+            {
+              "ICD_10": "F03",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F05.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F25.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F31.1",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F41.3",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F68.1",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "G30.1",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F01.3",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F07.8",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F10.7",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F19.2",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F20.3",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F31.5",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F32.9",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F45.4",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F90.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "E51.2",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F00.1",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F01.2",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F06.3",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F07.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F12.2",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F20.1",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F20.5",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F20.9",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F31.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F32.8",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F33.9",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F40.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F41.2",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F41.9",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F42.2",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F43.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F60.6",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F60.7",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F62.8",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "F70.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "G30.0",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "G30.8",
+              "Fallzahl_Datenschutz": null
+            },
+            {
+              "ICD_10": "G31.0",
+              "Fallzahl_Datenschutz": null
+            }
+          ]
+        },
+        "Prozeduren": {
+          "Freiwillig": {
+            "Prozedur": [
+              {
+                "OPS_301": "9-642",
+                "Anzahl": "1355"
+              },
+              {
+                "OPS_301": "9-649.80",
+                "Anzahl": "602"
+              },
+              {
+                "OPS_301": "9-649.10",
+                "Anzahl": "346"
+              },
+              {
+                "OPS_301": "9-649.61",
+                "Anzahl": "276"
+              },
+              {
+                "OPS_301": "9-649.40",
+                "Anzahl": "257"
+              },
+              {
+                "OPS_301": "9-649.60",
+                "Anzahl": "242"
+              },
+              {
+                "OPS_301": "9-980.0",
+                "Anzahl": "229"
+              },
+              {
+                "OPS_301": "9-649.62",
+                "Anzahl": "223"
+              },
+              {
+                "OPS_301": "9-607",
+                "Anzahl": "213"
+              },
+              {
+                "OPS_301": "9-649.81",
+                "Anzahl": "200"
+              },
+              {
+                "OPS_301": "9-649.63",
+                "Anzahl": "161"
+              },
+              {
+                "OPS_301": "9-649.32",
+                "Anzahl": "128"
+              },
+              {
+                "OPS_301": "9-649.82",
+                "Anzahl": "127"
+              },
+              {
+                "OPS_301": "9-649.11",
+                "Anzahl": "122"
+              },
+              {
+                "OPS_301": "9-649.51",
+                "Anzahl": "93"
+              },
+              {
+                "OPS_301": "9-649.64",
+                "Anzahl": "90"
+              },
+              {
+                "OPS_301": "9-649.83",
+                "Anzahl": "76"
+              },
+              {
+                "OPS_301": "9-649.31",
+                "Anzahl": "69"
+              },
+              {
+                "OPS_301": "9-649.0",
+                "Anzahl": "64"
+              },
+              {
+                "OPS_301": "9-649.12",
+                "Anzahl": "62"
+              },
+              {
+                "OPS_301": "9-617",
+                "Anzahl": "59"
+              },
+              {
+                "OPS_301": "9-605.0",
+                "Anzahl": "55"
+              },
+              {
+                "OPS_301": "9-606.1",
+                "Anzahl": "53"
+              },
+              {
+                "OPS_301": "9-649.41",
+                "Anzahl": "52"
+              },
+              {
+                "OPS_301": "9-606.2",
+                "Anzahl": "48"
+              },
+              {
+                "OPS_301": "9-605.1",
+                "Anzahl": "44"
+              },
+              {
+                "OPS_301": "9-649.20",
+                "Anzahl": "42"
+              },
+              {
+                "OPS_301": "9-980.1",
+                "Anzahl": "37"
+              },
+              {
+                "OPS_301": "9-649.30",
+                "Anzahl": "36"
+              },
+              {
+                "OPS_301": "9-649.33",
+                "Anzahl": "34"
+              },
+              {
+                "OPS_301": "9-649.84",
+                "Anzahl": "34"
+              },
+              {
+                "OPS_301": "9-649.65",
+                "Anzahl": "30"
+              },
+              {
+                "OPS_301": "9-606.0",
+                "Anzahl": "28"
+              },
+              {
+                "OPS_301": "9-982.1",
+                "Anzahl": "27"
+              },
+              {
+                "OPS_301": "9-649.70",
+                "Anzahl": "26"
+              },
+              {
+                "OPS_301": "9-649.71",
+                "Anzahl": "24"
+              },
+              {
+                "OPS_301": "9-649.53",
+                "Anzahl": "22"
+              },
+              {
+                "OPS_301": "9-982.0",
+                "Anzahl": "22"
+              },
+              {
+                "OPS_301": "9-606.3",
+                "Anzahl": "17"
+              },
+              {
+                "OPS_301": "9-649.34",
+                "Anzahl": "16"
+              },
+              {
+                "OPS_301": "9-649.66",
+                "Anzahl": "15"
+              },
+              {
+                "OPS_301": "9-649.85",
+                "Anzahl": "14"
+              },
+              {
+                "OPS_301": "9-649.13",
+                "Anzahl": "13"
+              },
+              {
+                "OPS_301": "9-605.2",
+                "Anzahl": "10"
+              },
+              {
+                "OPS_301": "9-614.22",
+                "Anzahl": "10"
+              },
+              {
+                "OPS_301": "9-614.21",
+                "Anzahl": "8"
+              },
+              {
+                "OPS_301": "9-649.73",
+                "Anzahl": "8"
+              },
+              {
+                "OPS_301": "9-614.10",
+                "Anzahl": "7"
+              },
+              {
+                "OPS_301": "9-649.50",
+                "Anzahl": "6"
+              },
+              {
+                "OPS_301": "9-649.14",
+                "Anzahl": "5"
+              },
+              {
+                "OPS_301": "9-649.42",
+                "Anzahl": "5"
+              },
+              {
+                "OPS_301": "9-605.3",
+                "Anzahl": "4"
+              },
+              {
+                "OPS_301": "9-606.4",
+                "Anzahl": "4"
+              },
+              {
+                "OPS_301": "9-649.54",
+                "Anzahl": "4"
+              },
+              {
+                "OPS_301": "9-649.72",
+                "Anzahl": "4"
+              },
+              {
+                "OPS_301": "9-604",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-606.5",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-606.6",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.35",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.86",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-981.0",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-981.1",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-614.20",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.43",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.55",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.5b",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.67",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.74",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.76",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.78",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.7a",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.7b",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.7g",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.87",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-614.23",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-618",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.36",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.39",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.52",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.56",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.57",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.68",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.75",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.77",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.7d",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.7m",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-649.88",
+                "Anzahl_Datenschutz": null
+              },
+              {
+                "OPS_301": "9-980.5",
+                "Anzahl_Datenschutz": null
+              }
+            ]
+          }
+        },
+        "Ambulante_Behandlungsmoeglichkeiten": {
+          "Ambulante_Behandlungsmoeglichkeit": {
+            "Ambulanz": {
+              "AM_Schluessel": "AM02",
+              "Bezeichnung": "Psychiatrische Instittutsambulanz gem. § 118(1) SGB V i.V. m. § 120 (2) SGB V, die auf die  besonderen Belangen der Patienten in den Langzeitbereichen der DRK-Fachklinik Hahnknüll abgestimmt ist"
+            }
+          }
+        },
+        "Ambulante_Operationen": {
+          "Keine_Erbracht": null
+        },
+        "Personelle_Ausstattung": {
+          "Aerztliches_Personal": {
+            "Hauptabteilung": {
+              "Aerzte_ohne_Belegaerzte": {
+                "Personalerfassung": {
+                  "Anzahl_VK": "4,18",
+                  "Beschaeftigungsverhaeltnis": {
+                    "Personal_mit_direktem_BV": {
+                      "Anzahl_VK": "2,30"
+                    },
+                    "Personal_ohne_direktem_BV": {
+                      "Anzahl_VK": "1,88"
+                    }
+                  },
+                  "Versorgungsform": {
+                    "Ambulante_Versorgung": {
+                      "Anzahl_VK": "0,52"
+                    },
+                    "Stationaere_Versorgung": {
+                      "Anzahl_VK": "3,66",
+                      "Fall_je_Anzahl": "88,52459"
+                    }
+                  }
+                },
+                "Fachaerzte": {
+                  "Personalerfassung": {
+                    "Anzahl_VK": "3,27",
+                    "Beschaeftigungsverhaeltnis": {
+                      "Personal_mit_direktem_BV": {
+                        "Anzahl_VK": "2,25"
+                      },
+                      "Personal_ohne_direktem_BV": {
+                        "Anzahl_VK": "1,02"
+                      }
+                    },
+                    "Versorgungsform": {
+                      "Ambulante_Versorgung": {
+                        "Anzahl_VK": "0,52"
+                      },
+                      "Stationaere_Versorgung": {
+                        "Anzahl_VK": "2,75",
+                        "Fall_je_Anzahl": "117,81818"
+                      }
+                    }
+                  }
+                },
+                "Massgebliche_tarifliche_Wochenarbeitszeit": "40,00"
+              }
+            }
+          },
+          "Aerztliche_Fachexpertisen": {
+            "Fachexpertise": [
+              {
+                "AQ_ZF_Schluessel": "AQ63"
+              },
+              {
+                "AQ_ZF_Schluessel": "AQ23"
+              },
+              {
+                "AQ_ZF_Schluessel": "AQ42"
+              },
+              {
+                "AQ_ZF_Schluessel": "AQ51"
+              },
+              {
+                "AQ_ZF_Schluessel": "ZF13"
+              },
+              {
+                "AQ_ZF_Schluessel": "ZF22"
+              }
+            ]
+          },
+          "Pflegekraefte": {
+            "Gesundheits_Krankenpfleger": {
+              "Personalerfassung": {
+                "Anzahl_VK": "4,89",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "4,89"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "4,89",
+                    "Fall_je_Anzahl": "66,25767"
+                  }
+                }
+              }
+            },
+            "Gesundheits_Kinderkrankenpfleger": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,68",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,68"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,68",
+                    "Fall_je_Anzahl": "476,47059"
+                  }
+                }
+              }
+            },
+            "Altenpfleger": {
+              "Personalerfassung": {
+                "Anzahl_VK": "9,79",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "9,79"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "9,79",
+                    "Fall_je_Anzahl": "33,09499"
+                  }
+                }
+              }
+            },
+            "Krankenpflegehelfer": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,81",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,81"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,81",
+                    "Fall_je_Anzahl": "400,00000"
+                  }
+                }
+              }
+            },
+            "Pflegehelfer": {
+              "Personalerfassung": {
+                "Anzahl_VK": "2,82",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "2,82"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "2,82",
+                    "Fall_je_Anzahl": "114,89362"
+                  }
+                }
+              }
+            },
+            "Massgebliche_tarifliche_Wochenarbeitszeit": "38,50"
+          },
+          "Pflegerische_Fachexpertisen": {
+            "Fachexpertise_Pflege": [
+              {
+                "PQ_ZP_Schluessel": "PQ05"
+              },
+              {
+                "PQ_ZP_Schluessel": "PQ10"
+              },
+              {
+                "PQ_ZP_Schluessel": "ZP01"
+              },
+              {
+                "PQ_ZP_Schluessel": "ZP08"
+              },
+              {
+                "PQ_ZP_Schluessel": "ZP13"
+              },
+              {
+                "PQ_ZP_Schluessel": "ZP18"
+              },
+              {
+                "PQ_ZP_Schluessel": "ZP25"
+              }
+            ]
+          },
+          "Ausgewaehltes_Therapeutisches_Personal_Psycho": {
+            "Diplom_Psychologen": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,83",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,83"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,83",
+                    "Fall_je_Anzahl": "390,36145"
+                  }
+                }
+              }
+            },
+            "Klinische_Neuropsychologen": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,00",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  }
+                }
+              }
+            },
+            "Psychologische_Psychotherapeuten": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,00",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  }
+                }
+              }
+            },
+            "Kinder_Jugendlichenpsychotherapeuten": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,00",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  }
+                }
+              }
+            },
+            "Psychotherapeuten_in_Ausbildung_waehrend_Taetigkeit": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,00",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  }
+                }
+              }
+            },
+            "Ergotherapeuten": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,50",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,50"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,50",
+                    "Fall_je_Anzahl": "648,00000"
+                  }
+                }
+              }
+            },
+            "Physiotherapeuten": {
+              "Personalerfassung": {
+                "Anzahl_VK": "1,85",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "1,85"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "1,85",
+                    "Fall_je_Anzahl": "175,13514"
+                  }
+                }
+              }
+            },
+            "Sozialpaedagogen": {
+              "Personalerfassung": {
+                "Anzahl_VK": "0,75",
+                "Beschaeftigungsverhaeltnis": {
+                  "Personal_mit_direktem_BV": {
+                    "Anzahl_VK": "0,75"
+                  },
+                  "Personal_ohne_direktem_BV": {
+                    "Anzahl_VK": "0,00"
+                  }
+                },
+                "Versorgungsform": {
+                  "Ambulante_Versorgung": {
+                    "Anzahl_VK": "0,00"
+                  },
+                  "Stationaere_Versorgung": {
+                    "Anzahl_VK": "0,75",
+                    "Fall_je_Anzahl": "432,00000"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Qualitaetssicherung": {
+      "QS_nach_Landesrecht": {
+        "Keine_Teilnahme_landesspezifische_Qualitaetssicherungsmassnahme": null
+      },
+      "Fortbildung": {
+        "Fortbildungspflichtige": "4",
+        "Nachweispflichtige": "2",
+        "Fortbildungsnachweis_Erbracht_Habende": "2"
+      }
+    }
+  }
+}
