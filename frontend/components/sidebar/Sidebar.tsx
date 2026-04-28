@@ -105,7 +105,9 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="flex-1 px-6 py-6">{panelContent[activeSidebarPanel]}</div>
+      <div className="min-h-0 flex-1 px-6 py-6">
+        {panelContent[activeSidebarPanel]}
+      </div>
     </aside>
   );
 }
