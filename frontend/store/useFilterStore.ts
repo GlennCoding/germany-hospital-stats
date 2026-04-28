@@ -1,0 +1,33 @@
+"use client";
+
+import { create } from "zustand";
+import type { CompareRegion, FilterState, RegionMode } from "@/types";
+
+const initialState = {
+  year: 2023,
+  regionMode: "national" as RegionMode,
+  selectedBundesland: null,
+  radiusPin: null,
+  selectedHospitalId: null,
+  selectedICD: null,
+  selectedOPS: null,
+  comparisonEnabled: false,
+  compareRegion: null as CompareRegion | null,
+};
+
+export const useFilterStore = create<FilterState>((set) => ({
+  ...initialState,
+  setYear: (year) => set({ year }),
+  selectBundesland: (selectedBundesland) => set({ selectedBundesland }),
+  pinRadius: (lat, lon, radius_km) =>
+    set({ radiusPin: { lat, lon, radius_km } }),
+  setRegionMode: (regionMode) => set({ regionMode }),
+  setSelectedHospitalId: (selectedHospitalId) => set({ selectedHospitalId }),
+  setSelectedICD: (selectedICD) => set({ selectedICD }),
+  setSelectedOPS: (selectedOPS) => set({ selectedOPS }),
+  enableComparison: (compareRegion) =>
+    set({ comparisonEnabled: true, compareRegion }),
+  disableComparison: () =>
+    set({ comparisonEnabled: false, compareRegion: null }),
+  resetFilters: () => set({ ...initialState }),
+}));
