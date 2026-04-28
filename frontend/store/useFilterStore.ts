@@ -1,11 +1,17 @@
 "use client";
 
 import { create } from "zustand";
-import type { CompareRegion, FilterState, RegionMode } from "@/types";
+import type {
+  CompareRegion,
+  FilterState,
+  RegionMode,
+  SidebarPanel,
+} from "@/types";
 
 const initialState = {
   year: 2023,
   regionMode: "national" as RegionMode,
+  activeSidebarPanel: "bundesland" as SidebarPanel,
   selectedBundesland: null,
   radiusPin: null,
   selectedHospitalId: null,
@@ -22,6 +28,7 @@ export const useFilterStore = create<FilterState>((set) => ({
   pinRadius: (lat, lon, radius_km) =>
     set({ radiusPin: { lat, lon, radius_km } }),
   setRegionMode: (regionMode) => set({ regionMode }),
+  setActiveSidebarPanel: (activeSidebarPanel) => set({ activeSidebarPanel }),
   setSelectedHospitalId: (selectedHospitalId) => set({ selectedHospitalId }),
   setSelectedICD: (selectedICD) => set({ selectedICD }),
   setSelectedOPS: (selectedOPS) => set({ selectedOPS }),

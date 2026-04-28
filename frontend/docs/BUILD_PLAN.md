@@ -6,7 +6,7 @@ You are building a **Next.js hospital data visualization app** that displays hos
 
 **Tech Stack:**
 
-- **Framework:** Next.js 14+ (App Router, TypeScript)
+- **Framework:** Next.js 14+ / current repo on Next.js 16 (App Router, TypeScript)
 - **Map:** react-map-gl + mapbox-gl
 - **Geo utilities:** @turf/turf
 - **State:** Zustand
@@ -19,42 +19,47 @@ You are building a **Next.js hospital data visualization app** that displays hos
 ## Project Structure
 
 ```
-src/
-├── app/
-│   ├── layout.tsx
-│   └── page.tsx
-├── components/
-│   ├── map/
-│   │   ├── HospitalMap.tsx
-│   │   ├── BundeslandLayer.tsx
-│   │   ├── HospitalMarkers.tsx
-│   │   └── RadiusCircle.tsx
-│   ├── sidebar/
-│   │   ├── Sidebar.tsx
-│   │   ├── BundeslandPanel.tsx
-│   │   ├── CustomRegionPanel.tsx
-│   │   ├── ICDSearchPanel.tsx
-│   │   └── OPSSearchPanel.tsx
-│   ├── panels/
-│   │   ├── StatsPanel.tsx
-│   │   ├── HospitalDetailPanel.tsx
-│   │   └── ComparisonPanel.tsx
-│   └── charts/
-│       ├── TopProceduresChart.tsx
-│       └── CasesByICDChart.tsx
-├── hooks/
-│   ├── useStatistics.ts
-│   ├── useCasesByICD.ts
-│   └── useProcedures.ts
-├── store/
-│   └── useFilterStore.ts
-├── lib/
-│   ├── api.ts
-│   └── mockData.ts
-├── geo/
-│   └── germany-states.geojson
-└── types/
-    └── index.ts
+app/
+├── api/
+│   └── geo/
+│       └── germany-states/
+│           └── route.ts
+├── layout.tsx
+└── page.tsx
+components/
+├── map/
+│   ├── HospitalMap.tsx
+│   ├── BundeslandLayer.tsx
+│   ├── HospitalMarkers.tsx
+│   └── RadiusCircle.tsx
+├── providers/
+│   └── QueryProvider.tsx
+├── sidebar/
+│   ├── Sidebar.tsx
+│   ├── BundeslandPanel.tsx
+│   ├── CustomRegionPanel.tsx
+│   ├── ICDSearchPanel.tsx
+│   └── OPSSearchPanel.tsx
+├── panels/
+│   ├── StatsPanel.tsx
+│   ├── HospitalDetailPanel.tsx
+│   └── ComparisonPanel.tsx
+└── charts/
+    ├── TopProceduresChart.tsx
+    └── CasesByICDChart.tsx
+hooks/
+├── useStatistics.ts
+├── useCasesByICD.ts
+└── useProcedures.ts
+store/
+└── useFilterStore.ts
+lib/
+├── api.ts
+└── mockData.ts
+geo/
+└── germany-states.geojson
+types/
+└── index.ts
 ```
 
 ---
@@ -68,6 +73,7 @@ interface FilterState {
   // Filters
   year: number;                          // default: 2023
   regionMode: "national" | "bundesland" | "customRegion";
+  activeSidebarPanel: "bundesland" | "customRegion" | "icdSearch" | "opsSearch";
 
   // Bundesland
   selectedBundesland: string | null;
@@ -93,6 +99,7 @@ interface FilterState {
   selectBundesland: (name: string | null) => void;
   pinRadius: (lat: number, lon: number, radius_km: number) => void;
   setRegionMode: (mode: FilterState["regionMode"]) => void;
+  setActiveSidebarPanel: (panel: FilterState["activeSidebarPanel"]) => void;
   setSelectedHospitalId: (id: string | null) => void;
   setSelectedICD: (code: string | null) => void;
   setSelectedOPS: (code: string | null) => void;
@@ -162,13 +169,13 @@ interface ProceduresResponse {
 
 ---
 
-### Phase 1 — Project Skeleton
+### Phase 1 — Project Skeleton (Implemented ✅)
 
 **Goal:** Empty map centered on Germany with Bundesland borders visible.
 
 **Steps:**
 
-1. Initialize a Next.js 14 project with TypeScript and App Router
+1. Initialize a Next.js app with TypeScript and App Router
 2. Install all dependencies:
 
 ```bash
@@ -181,15 +188,17 @@ pnpm add -D @types/mapbox-gl tailwindcss
 3. Download Germany Bundesländer GeoJSON and place in `geo/germany-states.geojson` 
 4. Create `app/page.tsx` with a full-screen map component using react-map-gl
 5. Center the map on Germany: `lat: 51.1657, lon: 10.4515, zoom: 5.5`
-6. Load the GeoJSON as a `Source` with two `Layer` elements: a transparent fill layer and a border line layer
+6. Load the GeoJSON into the map as a `Source` with two `Layer` elements: a transparent fill layer and a border line layer
 7. Create the Zustand store with the full schema above, initialized to defaults
 8.  Wrap the app in a `QueryClientProvider` in `layout.tsx`
+
+**Implementation note:** In the current repo, `germany-states.geojson` is served through `app/api/geo/germany-states/route.ts` and fetched by the map component instead of being imported directly. This avoids Turbopack `.geojson` loader issues on Next.js 16.
 
 **Verify:** You see a full-screen map of Germany with all 16 Bundesland borders drawn.
 
 ---
 
-### Phase 2 — Left Sidebar and Navigation
+### Phase 2 — Left Sidebar and Navigation (Implemented ✅)
 
 **Goal:** A sidebar with menu items that switch regionMode in the store.
 
@@ -197,7 +206,7 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 1. Create `Sidebar.tsx` as a fixed left panel (width ~380px) with a header and navigation menu
 2. Menu items: **Bundesland**, **Custom Region**, **ICD Search**, **OPS Search**
-3. Clicking a menu item sets `regionMode` in the store (for ICD/OPS, keep regionMode as-is but track which search panel is open)
+3. Clicking a menu item sets `regionMode` in the store (for ICD/OPS, keep regionMode as-is and track the open sidebar panel separately)
 4. Below the menu, render the corresponding sub-panel component based on active selection
 5. Sub-panels are empty placeholders for now — just show the panel title
 6. Style the active menu item to indicate current selection
@@ -359,6 +368,7 @@ fill-color: interpolate(linear, percentage)
 ## Key Principles
 
 - **Store drives everything.** Components never hold local state for filters or selections. All filter state lives in Zustand. React Query keys are derived from the store.
+- **Sidebar panel selection is independent.** `activeSidebarPanel` is separate from `regionMode` so ICD/OPS panels can open without changing map interaction mode.
 - **Mock first, integrate later.** Phases 1–6 use mock data. Phase 7 swaps in real API calls. This means frontend progress is never blocked by backend.
 - **regionMode gates map behavior.** In "bundesland" mode, polygons are clickable. In "customRegion" mode, map clicks place pins. The map component checks regionMode before handling any click.
 - **Hospital detail is independent.** `selectedHospitalId` is separate from `regionMode`. A user can view hospital details while in any mode.

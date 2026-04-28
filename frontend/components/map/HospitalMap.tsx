@@ -69,8 +69,8 @@ export function HospitalMap() {
     return (
       <div className="flex h-full w-full items-center justify-center bg-muted/40 px-6">
         <div className="max-w-md rounded-lg border bg-card px-5 py-4 text-sm text-card-foreground shadow-sm">
-          Missing `NEXT_PUBLIC_MAPBOX_TOKEN`. Add it to `.env.local` and restart
-          the Next.js server.
+          Missing `NEXT_PUBLIC_MAPBOX_TOKEN`. Add it to `.env.local` and restart the
+          Next.js server.
         </div>
       </div>
     );
