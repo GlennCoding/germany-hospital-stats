@@ -75,9 +75,14 @@ export function Sidebar() {
     (state) => state.setActiveSidebarPanel,
   );
   const setRegionMode = useFilterStore((state) => state.setRegionMode);
+  const selectBundesland = useFilterStore((state) => state.selectBundesland);
 
   function handleSelect(item: NavItem) {
     setActiveSidebarPanel(item.panel);
+
+    if (item.panel !== "bundesland") {
+      selectBundesland(null);
+    }
 
     if (item.regionMode) {
       setRegionMode(item.regionMode);
@@ -108,7 +113,6 @@ export function Sidebar() {
               if (navItem) {
                 handleSelect(navItem);
               }
-              setActiveSidebarPanel(panel as SidebarPanel);
             }}
           >
             <SelectTrigger className="bg-background">

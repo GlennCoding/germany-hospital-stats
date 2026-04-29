@@ -28,6 +28,7 @@ export function HospitalMap() {
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const mapRef = useRef<MapRef | null>(null);
   const regionMode = useFilterStore((state) => state.regionMode);
+  const activeSidebarPanel = useFilterStore((state) => state.activeSidebarPanel);
   const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
   const radiusPin = useFilterStore((state) => state.radiusPin);
@@ -134,8 +135,10 @@ export function HospitalMap() {
     return <div className="h-full w-full bg-slate-100" />;
   }
 
-  const isBundeslandMode = regionMode === "bundesland";
-  const isCustomRegionMode = regionMode === "customRegion";
+  const isBundeslandMode =
+    regionMode === "bundesland" && activeSidebarPanel === "bundesland";
+  const isCustomRegionMode =
+    regionMode === "customRegion" && activeSidebarPanel === "customRegion";
 
   function handleMouseMove(event: MapMouseEvent) {
     if (!isBundeslandMode) {
