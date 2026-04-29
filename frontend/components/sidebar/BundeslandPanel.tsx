@@ -61,7 +61,7 @@ export function BundeslandPanel() {
         </div>
       </div>
 
-      <div className="mt-6 flex-1 overflow-y-auto pr-1">
+      <div className="mt-6 flex-1 pr-1">
         {selectedBundesland && selectedStats ? (
           <StatsPanel title={selectedBundesland} stats={selectedStats} />
         ) : (

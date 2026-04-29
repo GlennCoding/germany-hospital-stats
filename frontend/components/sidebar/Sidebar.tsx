@@ -105,7 +105,7 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="min-h-0 flex-1 px-6 py-6">
+      <div className="min-h-0 flex-1 px-6 py-6 overflow-y-auto">
         {panelContent[activeSidebarPanel]}
       </div>
     </aside>

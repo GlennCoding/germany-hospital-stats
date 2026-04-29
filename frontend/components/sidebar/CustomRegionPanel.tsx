@@ -73,7 +73,10 @@ export function CustomRegionPanel() {
                 step="0.0001"
                 placeholder="e.g. 48.1351"
                 value={displayLat}
-                onFocus={() => { setLatFocused(true); setLatDraft(displayLat); }}
+                onFocus={() => {
+                  setLatFocused(true);
+                  setLatDraft(displayLat);
+                }}
                 onBlur={() => setLatFocused(false)}
                 onChange={(e) => handleLatChange(e.target.value)}
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -88,7 +91,10 @@ export function CustomRegionPanel() {
                 step="0.0001"
                 placeholder="e.g. 11.5820"
                 value={displayLon}
-                onFocus={() => { setLonFocused(true); setLonDraft(displayLon); }}
+                onFocus={() => {
+                  setLonFocused(true);
+                  setLonDraft(displayLon);
+                }}
                 onBlur={() => setLonFocused(false)}
                 onChange={(e) => handleLonChange(e.target.value)}
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -133,7 +139,7 @@ export function CustomRegionPanel() {
         </div>
       </div>
 
-      <div className="mt-6 flex-1 overflow-y-auto pr-1">
+      <div className="mt-6 flex-1 pr-1">
         {radiusPin ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-3">
