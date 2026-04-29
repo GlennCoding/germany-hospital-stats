@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StatsPanel } from "@/components/panels/StatsPanel";
 import { mockRadiusResult, mockRadiusStats } from "@/lib/mockData";
@@ -11,30 +11,29 @@ export function CustomRegionPanel() {
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const clearPin = useFilterStore((state) => state.clearPin);
 
-  const [latStr, setLatStr] = useState("");
-  const [lonStr, setLonStr] = useState("");
+  // Hold the in-progress string only while the field is focused.
+  // When not focused, fall back to the store value so map clicks / drags
+  // are reflected immediately without an effect.
+  const [latFocused, setLatFocused] = useState(false);
+  const [lonFocused, setLonFocused] = useState(false);
+  const [latDraft, setLatDraft] = useState("");
+  const [lonDraft, setLonDraft] = useState("");
 
-  // Sync input strings when pin changes externally (map click or marker drag)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (radiusPin) {
-      setLatStr(radiusPin.lat.toFixed(4));
-      setLonStr(radiusPin.lon.toFixed(4));
-    }
-  }, [radiusPin?.lat, radiusPin?.lon]);
+  const displayLat = latFocused ? latDraft : (radiusPin?.lat.toFixed(4) ?? "");
+  const displayLon = lonFocused ? lonDraft : (radiusPin?.lon.toFixed(4) ?? "");
 
   function handleLatChange(value: string) {
-    setLatStr(value);
+    setLatDraft(value);
     const lat = parseFloat(value);
-    const lon = radiusPin ? radiusPin.lon : parseFloat(lonStr);
+    const lon = radiusPin?.lon ?? parseFloat(displayLon);
     if (isFinite(lat) && isFinite(lon)) {
       pinRadius(lat, lon, radiusPin?.radius_km ?? 50);
     }
   }
 
   function handleLonChange(value: string) {
-    setLonStr(value);
-    const lat = radiusPin ? radiusPin.lat : parseFloat(latStr);
+    setLonDraft(value);
+    const lat = radiusPin?.lat ?? parseFloat(displayLat);
     const lon = parseFloat(value);
     if (isFinite(lat) && isFinite(lon)) {
       pinRadius(lat, lon, radiusPin?.radius_km ?? 50);
@@ -49,8 +48,8 @@ export function CustomRegionPanel() {
 
   function handleClear() {
     clearPin();
-    setLatStr("");
-    setLonStr("");
+    setLatDraft("");
+    setLonDraft("");
   }
 
   return (
@@ -73,7 +72,9 @@ export function CustomRegionPanel() {
                 type="number"
                 step="0.0001"
                 placeholder="e.g. 48.1351"
-                value={latStr}
+                value={displayLat}
+                onFocus={() => { setLatFocused(true); setLatDraft(displayLat); }}
+                onBlur={() => setLatFocused(false)}
                 onChange={(e) => handleLatChange(e.target.value)}
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
@@ -86,7 +87,9 @@ export function CustomRegionPanel() {
                 type="number"
                 step="0.0001"
                 placeholder="e.g. 11.5820"
-                value={lonStr}
+                value={displayLon}
+                onFocus={() => { setLonFocused(true); setLonDraft(displayLon); }}
+                onBlur={() => setLonFocused(false)}
                 onChange={(e) => handleLonChange(e.target.value)}
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
