@@ -9,6 +9,15 @@ import { OPSSearchPanel } from "@/components/sidebar/OPSSearchPanel";
 import { cn } from "@/lib/utils";
 import { useFilterStore } from "@/store/useFilterStore";
 import type { RegionMode, SidebarPanel } from "@/types";
+import { bundeslandNames } from "@/lib/mockData";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { FieldLabel } from "../ui/field";
 
 interface NavItem {
   label: string;
@@ -41,6 +50,8 @@ const navItems: NavItem[] = [
     icon: <Stethoscope className="size-4" />,
   },
 ];
+
+const TEST = ["test", "test 2", "test 3"];
 
 const panelContent: Record<SidebarPanel, ReactNode> = {
   bundesland: <BundeslandPanel />,
@@ -80,7 +91,33 @@ export function Sidebar() {
       </div>
 
       <nav className="border-b px-4 py-4">
-        <ul className="space-y-2">
+        <div className="[@media(min-height:900px)]:hidden">
+          <Select
+            value={activeSidebarPanel}
+            onValueChange={(panel) => {
+              const navItem = navItems.find((i) => i.panel === panel);
+              if (navItem) {
+                handleSelect(navItem);
+              }
+              setActiveSidebarPanel(panel as SidebarPanel);
+            }}
+          >
+            <SelectTrigger className="bg-background">
+              <SelectValue placeholder="Select a Mode" />
+            </SelectTrigger>
+            <SelectContent>
+              {navItems.map((item, i) => (
+                <SelectItem key={i} value={item.panel}>
+                  <div className="flex gap-3">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <ul className="space-y-2 [@media(max-height:900px)]:hidden">
           {navItems.map((item) => {
             const isActive = item.panel === activeSidebarPanel;
 
@@ -105,7 +142,7 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="min-h-0 flex-1 px-6 py-6">
+      <div className="min-h-0 flex-1 px-6 py-6 overflow-y-auto">
         {panelContent[activeSidebarPanel]}
       </div>
     </aside>
