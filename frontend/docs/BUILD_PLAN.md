@@ -454,7 +454,7 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 ---
 
-### Phase 5 — Individual Hospital View
+### Phase 5 — Individual Hospital View (Implemented ✅)
 
 **Goal:** Hospital markers on the map. Click one to see its details.
 
@@ -462,18 +462,18 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 1. Create mock hospital data matching `HospitalMapDTO` shape: array of 20–30 hospitals with `{ hospital_year_id, hospital_id, ik_number, name, year, latitude, longitude, town, state }`. Note: beds are NOT in the map DTO — they come from the year snapshot.
 2. Create a second mock matching `HospitalYearDTO` for the detail view, keyed by `hospital_id`. This includes `bed_count`, `inpatient_cases`, `outpatient_cases`, `street`, `house_number`, `postal_code`, `phone_number`, `website_url`, `email`.
-3. Create `HospitalMarkers.tsx`: render each hospital as a small circle marker using `latitude`/`longitude` from `HospitalMapDTO`
+3. Create `HospitalMarkers.tsx`: render each hospital using a Mapbox `<Marker>` component, positioned by `latitude`/`longitude` from `HospitalMapDTO`
 4. On click, set `store.selectedHospitalId` to `hospital_id` (the stable ID, not `hospital_year_id`)
 5. Create `HospitalDetailPanel.tsx`: a right-side overlay panel. Look up the selected hospital's `HospitalYearDTO` mock by `hospital_id`. Display: name, town/state, address, bed count, inpatient/outpatient cases, website.
 6. This panel works **independently of regionMode** — you can be in Bundesland view and still click a hospital
 7. Add a close button to dismiss the detail panel (sets `selectedHospitalId` to null)
-8. Highlight the selected hospital marker (larger size or different color)
+8. Highlight the selected hospital marker with a different color (default: blue, selected: red)
 
-**Verify:** You see hospital dots on the map. Click one, a detail panel slides in from the right showing its info. Close it, panel disappears. Switch to Bundesland mode — hospitals are still visible and clickable.
+**Verify:** You see hospital markers on the map. Click one, a detail panel appears on the right showing its info. Close it, panel disappears. Switch to Bundesland mode — hospitals are still visible and clickable.
 
 ---
 
-### Phase 6 — ICD and OPS Search with Choropleth
+### Phase 6 — ICD and OPS Search with Choropleth (Implemented ✅)
 
 **Goal:** Search for an ICD code. The map colors each Bundesland by its share of national cases.
 
@@ -481,21 +481,22 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 1. In `ICDSearchPanel.tsx`: add a search input with autocomplete. Use a mock list of ~20 entries matching `DiagnosisSearchResultDTO` shape: `{ icd_code: string; term: string }`.
 2. Selecting an ICD code sets `store.selectedICD`
-3. When an ICD is selected, load mock choropleth data matching `list[BundeslandStatsDTO]` — one entry per Bundesland. To get the ICD-specific case count per Bundesland, read `item.top_diagnoses[0].total_cases` (the filtered endpoint returns only the selected ICD in `top_diagnoses`). **Do not use `item.total_inpatient_cases` — that is the Bundesland's total across all diagnoses and does not change with ICD filter.** Compute each Bundesland's share by dividing its `top_diagnoses[0].total_cases` by the sum across all 16 Bundesländer.
-4. Pass this data to `BundeslandLayer.tsx` which applies a color scale:
+3. When `selectedICD` changes, `HospitalMap` reads `mockBundeslaenderStats` and computes a `choroplethColorMap: Record<bundesland, hexColor>`. For each Bundesland, divide its `top_diagnoses[0].total_cases` by the sum across all 16 to get a share. **Do not use `total_inpatient_cases` — that is the Bundesland's total load and does not change with ICD filter.**
+4. Pass `choroplethColorMap` to `BundeslandLayer.tsx` (a component extracted from `HospitalMap` that owns all Bundesland Source/Layer rendering). When a color map is present, `BundeslandLayer` builds a Mapbox `match` expression from it and applies discrete color breakpoints:
 
 ```
-fill-color: interpolate(linear, percentage)
-  0%  → #f7fbff (lightest)
-  5%  → #c6dbef
-  10% → #6baed6
-  20% → #2171b5
-  40% → #08306b (darkest)
+share ≥ 40% → #08306b (darkest)
+share ≥ 20% → #2171b5
+share ≥ 10% → #6baed6
+share ≥  5% → #c6dbef
+default      → #f7fbff (lightest)
 ```
+
+In choropleth mode, hover increases fill opacity (0.7 → 0.9); the selected-Bundesland highlight is suppressed.
 
 5. Below the search, show a **Fallzahlen list** — sorted list of Bundesländer with their `top_diagnoses[0].total_cases` for the selected ICD, derived from the same `BundeslandStatsDTO` list. Handle Bundesländer where `top_diagnoses` is empty (zero cases) by showing 0.
 6. Add a "Clear" button to reset ICD selection and return map to normal
-7. Replicate the same pattern for `OPSSearchPanel.tsx` using mock entries matching `ProcedureSearchResultDTO` shape: `{ ops_code: string; term: string }`. For choropleth, use `item.top_procedures[0].total_cases` (not any top-level total field) — same logic as ICD.
+7. Replicate the same pattern for `OPSSearchPanel.tsx` using mock entries matching `ProcedureSearchResultDTO` shape: `{ ops_code: string; term: string }`. For choropleth, use `item.top_procedures[0].total_cases` (not any top-level total field) — same logic as ICD. If both `selectedICD` and `selectedOPS` are set simultaneously, ICD takes precedence.
 
 **Mock data for this phase:**
 - `DiagnosisSearchResultDTO[]` — 20 entries with realistic ICD codes and German terms
