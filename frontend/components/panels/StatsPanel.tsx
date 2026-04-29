@@ -1,8 +1,8 @@
-import type { StatisticsResponse } from "@/lib/mockData";
+import type { StatsScopeDTO } from "@/types";
 
 interface StatsPanelProps {
   bundesland: string;
-  stats: StatisticsResponse;
+  stats: StatsScopeDTO;
 }
 
 export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
@@ -21,7 +21,7 @@ export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
             Beds
           </p>
           <p className="mt-2 text-xl font-semibold text-foreground">
-            {stats.total_beds.toLocaleString("en-US")}
+            {stats.total_beds?.toLocaleString("de-DE") ?? "—"}
           </p>
         </div>
         <div className="rounded-lg border bg-background px-3 py-3">
@@ -29,7 +29,7 @@ export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
             Cases
           </p>
           <p className="mt-2 text-xl font-semibold text-foreground">
-            {stats.total_cases.toLocaleString("en-US")}
+            {stats.total_inpatient_cases?.toLocaleString("de-DE") ?? "—"}
           </p>
         </div>
         <div className="rounded-lg border bg-background px-3 py-3">
@@ -37,7 +37,7 @@ export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
             Hospitals
           </p>
           <p className="mt-2 text-xl font-semibold text-foreground">
-            {stats.total_hospitals.toLocaleString("en-US")}
+            {stats.hospital_count.toLocaleString("de-DE")}
           </p>
         </div>
       </div>
@@ -53,10 +53,10 @@ export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">{item.icd_code}</p>
-                  <p className="text-sm text-muted-foreground">{item.name}</p>
+                  <p className="text-sm text-muted-foreground">{item.term ?? "—"}</p>
                 </div>
                 <p className="shrink-0 text-sm font-semibold text-foreground">
-                  {item.count.toLocaleString("en-US")}
+                  {item.total_cases.toLocaleString("de-DE")}
                 </p>
               </li>
             ))}
@@ -73,10 +73,10 @@ export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">{item.ops_code}</p>
-                  <p className="text-sm text-muted-foreground">{item.name}</p>
+                  <p className="text-sm text-muted-foreground">{item.term ?? "—"}</p>
                 </div>
                 <p className="shrink-0 text-sm font-semibold text-foreground">
-                  {item.count.toLocaleString("en-US")}
+                  {item.total_cases.toLocaleString("de-DE")}
                 </p>
               </li>
             ))}

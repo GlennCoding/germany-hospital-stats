@@ -21,7 +21,7 @@ export interface FilterState {
   activeSidebarPanel: SidebarPanel;
   selectedBundesland: string | null;
   radiusPin: RadiusPin | null;
-  selectedHospitalId: string | null;
+  selectedHospitalId: number | null;
   selectedICD: string | null;
   selectedOPS: string | null;
   comparisonEnabled: boolean;
@@ -31,10 +31,131 @@ export interface FilterState {
   pinRadius: (lat: number, lon: number, radius_km: number) => void;
   setRegionMode: (mode: RegionMode) => void;
   setActiveSidebarPanel: (panel: SidebarPanel) => void;
-  setSelectedHospitalId: (id: string | null) => void;
+  setSelectedHospitalId: (id: number | null) => void;
   setSelectedICD: (code: string | null) => void;
   setSelectedOPS: (code: string | null) => void;
   enableComparison: (region: CompareRegion) => void;
   disableComparison: () => void;
   resetFilters: () => void;
+}
+
+// --- API DTOs ---
+
+export interface TopDiagnosisDTO {
+  icd_code: string;
+  term?: string;
+  total_cases: number;
+}
+
+export interface TopProcedureDTO {
+  ops_code: string;
+  term?: string;
+  total_cases: number;
+}
+
+export interface StatsScopeDTO {
+  year: number;
+  scope: "national" | "bundesland" | "town" | "radius" | "hospital";
+  bundesland?: string;
+  town?: string;
+  hospital_id?: number;
+  lat?: number;
+  lon?: number;
+  radius_km?: number;
+  hospital_count: number;
+  total_beds?: number;
+  avg_beds: number;
+  total_inpatient_cases?: number;
+  avg_inpatient_cases: number;
+  total_partial_inpatient_cases?: number;
+  total_outpatient_cases?: number;
+  avg_outpatient_cases: number;
+  top_diagnoses: TopDiagnosisDTO[];
+  top_procedures: TopProcedureDTO[];
+}
+
+export interface BundeslandStatsDTO {
+  bundesland: string;
+  year: number;
+  hospital_count: number;
+  total_beds?: number;
+  total_inpatient_cases?: number;
+  total_outpatient_cases?: number;
+  top_diagnoses: TopDiagnosisDTO[];
+  top_procedures: TopProcedureDTO[];
+}
+
+export interface HospitalMapDTO {
+  hospital_year_id: number;
+  hospital_id: number;
+  ik_number: number;
+  name: string;
+  year: number;
+  latitude: number;
+  longitude: number;
+  town: string;
+  state?: string;
+}
+
+export interface HospitalYearDTO {
+  id: number;
+  hospital_id: number;
+  ik_number: number;
+  name: string;
+  year: number;
+  street: string;
+  house_number: string;
+  postal_code: string;
+  town: string;
+  state?: string;
+  phone_number: string;
+  website_url?: string;
+  email: string;
+  bed_count: number;
+  inpatient_cases: number;
+  partial_inpatient_cases: number;
+  outpatient_cases: number;
+  latitude: number;
+  longitude: number;
+}
+
+export interface TrendPointDTO {
+  year: number;
+  bed_count: number;
+  inpatient_cases: number;
+  partial_inpatient_cases: number;
+  outpatient_cases: number;
+}
+
+export interface NearestHospitalDTO extends HospitalMapDTO {
+  distance_m: number;
+}
+
+export interface RadiusResultDTO {
+  total: number;
+  lat: number;
+  lon: number;
+  radius_km: number;
+  results: NearestHospitalDTO[];
+}
+
+export interface DiagnosisSearchResultDTO {
+  icd_code: string;
+  term: string;
+}
+
+export interface ProcedureSearchResultDTO {
+  ops_code: string;
+  term: string;
+}
+
+export interface DepartmentYearDTO {
+  department_year_id: number;
+  department_id: number;
+  classification_number: number;
+  name: string;
+  year: number;
+  inpatient_cases: number;
+  top_diagnoses: TopDiagnosisDTO[];
+  top_procedures: TopProcedureDTO[];
 }
