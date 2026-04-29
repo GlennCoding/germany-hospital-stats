@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { MapMouseEvent } from "mapbox-gl";
-import type { LayerProps, SourceProps } from "react-map-gl/mapbox";
-import Map, { Layer, Source } from "react-map-gl/mapbox";
+import type { SourceProps } from "react-map-gl/mapbox";
+import Map from "react-map-gl/mapbox";
+import { BundeslandLayer, choroplethColor } from "@/components/map/BundeslandLayer";
 import { HospitalMarkers } from "@/components/map/HospitalMarkers";
 import { RadiusCircle } from "@/components/map/RadiusCircle";
+import { mockBundeslaenderStats } from "@/lib/mockData";
 import { useFilterStore } from "@/store/useFilterStore";
 
 const GERMANY_VIEW_STATE = {
@@ -15,26 +17,6 @@ const GERMANY_VIEW_STATE = {
 };
 
 const INTERACTIVE_LAYER_IDS = ["bundesland-fill", "bundesland-borders"] as const;
-type FillLayerProps = Extract<LayerProps, { type: "fill" }>;
-type LineLayerProps = Extract<LayerProps, { type: "line" }>;
-
-const bundeslandFillLayer: FillLayerProps = {
-  id: "bundesland-fill",
-  type: "fill",
-  paint: {
-    "fill-color": "#2563eb",
-    "fill-opacity": 0.02,
-  },
-};
-
-const bundeslandBorderLayer: LineLayerProps = {
-  id: "bundesland-borders",
-  type: "line",
-  paint: {
-    "line-color": "#4b5563",
-    "line-width": 1.4,
-  },
-};
 
 type GeoJsonData = Extract<SourceProps, { type: "geojson" }>["data"];
 type GermanyStateFeature = {
@@ -50,9 +32,24 @@ export function HospitalMap() {
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
   const radiusPin = useFilterStore((state) => state.radiusPin);
   const pinRadius = useFilterStore((state) => state.pinRadius);
+  const selectedICD = useFilterStore((state) => state.selectedICD);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
+
+  const choroplethColorMap = useMemo(() => {
+    if (!selectedICD) return null;
+    const total = mockBundeslaenderStats.reduce(
+      (sum, b) => sum + (b.top_diagnoses[0]?.total_cases ?? 0),
+      0,
+    );
+    return Object.fromEntries(
+      mockBundeslaenderStats.map((b) => {
+        const share = (b.top_diagnoses[0]?.total_cases ?? 0) / total;
+        return [b.bundesland, choroplethColor(share)];
+      }),
+    );
+  }, [selectedICD]);
 
   useEffect(() => {
     let isMounted = true;
@@ -112,45 +109,6 @@ export function HospitalMap() {
   const isBundeslandMode = regionMode === "bundesland";
   const isCustomRegionMode = regionMode === "customRegion";
 
-  const fillLayer: FillLayerProps = {
-    ...bundeslandFillLayer,
-    paint: {
-      "fill-color": [
-        "case",
-        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
-        "#2563eb",
-        ["==", ["get", "NAME_1"], hoveredBundesland ?? ""],
-        "#93c5fd",
-        "#2563eb",
-      ],
-      "fill-opacity": [
-        "case",
-        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
-        0.3,
-        ["==", ["get", "NAME_1"], hoveredBundesland ?? ""],
-        0.18,
-        0.02,
-      ],
-    },
-  };
-  const borderLayer: LineLayerProps = {
-    ...bundeslandBorderLayer,
-    paint: {
-      "line-color": [
-        "case",
-        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
-        "#1d4ed8",
-        "#4b5563",
-      ],
-      "line-width": [
-        "case",
-        ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
-        2.8,
-        1.4,
-      ],
-    },
-  };
-
   function handleMouseMove(event: MapMouseEvent) {
     if (!isBundeslandMode) {
       return;
@@ -201,10 +159,12 @@ export function HospitalMap() {
         onMouseMove={handleMouseMove}
         style={{ width: "100%", height: "100%" }}
       >
-        <Source id="germany-states" type="geojson" data={statesData}>
-          <Layer {...fillLayer} />
-          <Layer {...borderLayer} />
-        </Source>
+        <BundeslandLayer
+          statesData={statesData}
+          selectedBundesland={selectedBundesland}
+          hoveredBundesland={hoveredBundesland}
+          choroplethColorMap={choroplethColorMap}
+        />
         <HospitalMarkers />
         {isCustomRegionMode && radiusPin && (
           <RadiusCircle
