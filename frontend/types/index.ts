@@ -3,12 +3,20 @@ export type SidebarPanel =
   | "bundesland"
   | "customRegion"
   | "icdSearch"
-  | "opsSearch";
+  | "opsSearch"
+  | "hospitalSearch";
 
 export interface RadiusPin {
   lat: number;
   lon: number;
   radius_km: number;
+}
+
+export interface MapFlyToTarget {
+  hospitalId: number;
+  latitude: number;
+  longitude: number;
+  nonce: number;
 }
 
 export type CompareRegion =
@@ -26,6 +34,7 @@ export interface FilterState {
   selectedOPS: string | null;
   comparisonEnabled: boolean;
   compareRegion: CompareRegion | null;
+  mapFlyToTarget: MapFlyToTarget | null;
   setYear: (y: number) => void;
   selectBundesland: (name: string | null) => void;
   pinRadius: (lat: number, lon: number, radius_km: number) => void;
@@ -34,6 +43,7 @@ export interface FilterState {
   setSelectedHospitalId: (id: number | null) => void;
   setSelectedICD: (code: string | null) => void;
   setSelectedOPS: (code: string | null) => void;
+  requestMapFlyToHospital: (hospital: HospitalMapDTO) => void;
   enableComparison: (region: CompareRegion) => void;
   disableComparison: () => void;
   clearPin: () => void;

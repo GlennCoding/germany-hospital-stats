@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MapMouseEvent } from "mapbox-gl";
-import type { SourceProps } from "react-map-gl/mapbox";
-import Map from "react-map-gl/mapbox";
+import Map, { type MapRef, type SourceProps } from "react-map-gl/mapbox";
 import { BundeslandLayer, choroplethColor } from "@/components/map/BundeslandLayer";
 import { HospitalMarkers } from "@/components/map/HospitalMarkers";
 import { RadiusCircle } from "@/components/map/RadiusCircle";
@@ -27,13 +26,16 @@ type GermanyStateFeature = {
 
 export function HospitalMap() {
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const mapRef = useRef<MapRef | null>(null);
   const regionMode = useFilterStore((state) => state.regionMode);
+  const activeSidebarPanel = useFilterStore((state) => state.activeSidebarPanel);
   const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
   const radiusPin = useFilterStore((state) => state.radiusPin);
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const selectedICD = useFilterStore((state) => state.selectedICD);
   const selectedOPS = useFilterStore((state) => state.selectedOPS);
+  const mapFlyToTarget = useFilterStore((state) => state.mapFlyToTarget);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
@@ -96,6 +98,18 @@ export function HospitalMap() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mapFlyToTarget || !statesData || !mapRef.current) {
+      return;
+    }
+
+    mapRef.current.flyTo({
+      center: [mapFlyToTarget.longitude, mapFlyToTarget.latitude],
+      zoom: 12,
+      duration: 900,
+    });
+  }, [mapFlyToTarget, statesData]);
+
   if (!mapboxToken) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-muted/40 px-6">
@@ -121,8 +135,10 @@ export function HospitalMap() {
     return <div className="h-full w-full bg-slate-100" />;
   }
 
-  const isBundeslandMode = regionMode === "bundesland";
-  const isCustomRegionMode = regionMode === "customRegion";
+  const isBundeslandMode =
+    regionMode === "bundesland" && activeSidebarPanel === "bundesland";
+  const isCustomRegionMode =
+    regionMode === "customRegion" && activeSidebarPanel === "customRegion";
 
   function handleMouseMove(event: MapMouseEvent) {
     if (!isBundeslandMode) {
@@ -161,7 +177,8 @@ export function HospitalMap() {
   return (
     <div className="h-full w-full bg-slate-100">
       <Map
-        dragPan={!isBundeslandMode}
+        ref={mapRef}
+        dragPan
         initialViewState={GERMANY_VIEW_STATE}
         interactiveLayerIds={
           isBundeslandMode ? [...INTERACTIVE_LAYER_IDS] : undefined

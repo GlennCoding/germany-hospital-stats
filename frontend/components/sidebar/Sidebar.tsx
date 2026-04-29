@@ -1,15 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MapPinned, Search, SlidersHorizontal, Stethoscope } from "lucide-react";
+import {
+  Building2,
+  MapPinned,
+  Search,
+  SlidersHorizontal,
+  Stethoscope,
+} from "lucide-react";
 import { BundeslandPanel } from "@/components/sidebar/BundeslandPanel";
 import { CustomRegionPanel } from "@/components/sidebar/CustomRegionPanel";
+import { HospitalSearchPanel } from "@/components/sidebar/HospitalSearchPanel";
 import { ICDSearchPanel } from "@/components/sidebar/ICDSearchPanel";
 import { OPSSearchPanel } from "@/components/sidebar/OPSSearchPanel";
 import { cn } from "@/lib/utils";
 import { useFilterStore } from "@/store/useFilterStore";
 import type { RegionMode, SidebarPanel } from "@/types";
-import { bundeslandNames } from "@/lib/mockData";
 import {
   Select,
   SelectContent,
@@ -17,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { FieldLabel } from "../ui/field";
 
 interface NavItem {
   label: string;
@@ -27,6 +32,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
+  {
+    label: "Hospital Search",
+    panel: "hospitalSearch",
+    icon: <Building2 className="size-4" />,
+  },
   {
     label: "Bundesland",
     panel: "bundesland",
@@ -51,13 +61,12 @@ const navItems: NavItem[] = [
   },
 ];
 
-const TEST = ["test", "test 2", "test 3"];
-
 const panelContent: Record<SidebarPanel, ReactNode> = {
   bundesland: <BundeslandPanel />,
   customRegion: <CustomRegionPanel />,
   icdSearch: <ICDSearchPanel />,
   opsSearch: <OPSSearchPanel />,
+  hospitalSearch: <HospitalSearchPanel />,
 };
 
 export function Sidebar() {
@@ -66,9 +75,19 @@ export function Sidebar() {
     (state) => state.setActiveSidebarPanel,
   );
   const setRegionMode = useFilterStore((state) => state.setRegionMode);
+  const selectBundesland = useFilterStore((state) => state.selectBundesland);
+  const clearPin = useFilterStore((state) => state.clearPin);
 
   function handleSelect(item: NavItem) {
     setActiveSidebarPanel(item.panel);
+
+    if (item.panel !== "bundesland") {
+      selectBundesland(null);
+    }
+
+    if (item.panel !== "customRegion") {
+      clearPin();
+    }
 
     if (item.regionMode) {
       setRegionMode(item.regionMode);
@@ -91,7 +110,7 @@ export function Sidebar() {
       </div>
 
       <nav className="border-b px-4 py-4">
-        <div className="[@media(min-height:900px)]:hidden">
+        <div className="[@media(min-height:1600px)]:hidden">
           <Select
             value={activeSidebarPanel}
             onValueChange={(panel) => {
@@ -99,7 +118,6 @@ export function Sidebar() {
               if (navItem) {
                 handleSelect(navItem);
               }
-              setActiveSidebarPanel(panel as SidebarPanel);
             }}
           >
             <SelectTrigger className="bg-background">
@@ -117,7 +135,7 @@ export function Sidebar() {
             </SelectContent>
           </Select>
         </div>
-        <ul className="space-y-2 [@media(max-height:900px)]:hidden">
+        <ul className="space-y-2 [@media(max-height:1600px)]:hidden">
           {navItems.map((item) => {
             const isActive = item.panel === activeSidebarPanel;
 

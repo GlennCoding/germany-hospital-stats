@@ -19,6 +19,7 @@ const initialState = {
   selectedOPS: null,
   comparisonEnabled: false,
   compareRegion: null as CompareRegion | null,
+  mapFlyToTarget: null,
 };
 
 export const useFilterStore = create<FilterState>((set) => ({
@@ -32,6 +33,15 @@ export const useFilterStore = create<FilterState>((set) => ({
   setSelectedHospitalId: (selectedHospitalId) => set({ selectedHospitalId }),
   setSelectedICD: (selectedICD) => set({ selectedICD }),
   setSelectedOPS: (selectedOPS) => set({ selectedOPS }),
+  requestMapFlyToHospital: (hospital) =>
+    set((state) => ({
+      mapFlyToTarget: {
+        hospitalId: hospital.hospital_id,
+        latitude: hospital.latitude,
+        longitude: hospital.longitude,
+        nonce: (state.mapFlyToTarget?.nonce ?? 0) + 1,
+      },
+    })),
   enableComparison: (compareRegion) =>
     set({ comparisonEnabled: true, compareRegion }),
   disableComparison: () =>
