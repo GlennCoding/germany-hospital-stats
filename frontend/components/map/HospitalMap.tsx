@@ -178,7 +178,7 @@ export function HospitalMap() {
     <div className="h-full w-full bg-slate-100">
       <Map
         ref={mapRef}
-        dragPan={!isBundeslandMode}
+        dragPan
         initialViewState={GERMANY_VIEW_STATE}
         interactiveLayerIds={
           isBundeslandMode ? [...INTERACTIVE_LAYER_IDS] : undefined
