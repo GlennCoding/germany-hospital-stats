@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MapMouseEvent } from "mapbox-gl";
-import type { SourceProps } from "react-map-gl/mapbox";
-import Map from "react-map-gl/mapbox";
+import Map, { type MapRef, type SourceProps } from "react-map-gl/mapbox";
 import { BundeslandLayer, choroplethColor } from "@/components/map/BundeslandLayer";
 import { HospitalMarkers } from "@/components/map/HospitalMarkers";
 import { RadiusCircle } from "@/components/map/RadiusCircle";
@@ -27,6 +26,7 @@ type GermanyStateFeature = {
 
 export function HospitalMap() {
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const mapRef = useRef<MapRef | null>(null);
   const regionMode = useFilterStore((state) => state.regionMode);
   const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
@@ -34,6 +34,7 @@ export function HospitalMap() {
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const selectedICD = useFilterStore((state) => state.selectedICD);
   const selectedOPS = useFilterStore((state) => state.selectedOPS);
+  const mapFlyToTarget = useFilterStore((state) => state.mapFlyToTarget);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
@@ -95,6 +96,18 @@ export function HospitalMap() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!mapFlyToTarget || !statesData || !mapRef.current) {
+      return;
+    }
+
+    mapRef.current.flyTo({
+      center: [mapFlyToTarget.longitude, mapFlyToTarget.latitude],
+      zoom: 12,
+      duration: 900,
+    });
+  }, [mapFlyToTarget, statesData]);
 
   if (!mapboxToken) {
     return (
@@ -161,6 +174,7 @@ export function HospitalMap() {
   return (
     <div className="h-full w-full bg-slate-100">
       <Map
+        ref={mapRef}
         dragPan={!isBundeslandMode}
         initialViewState={GERMANY_VIEW_STATE}
         interactiveLayerIds={

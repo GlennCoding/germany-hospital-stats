@@ -1,15 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MapPinned, Search, SlidersHorizontal, Stethoscope } from "lucide-react";
+import {
+  Building2,
+  MapPinned,
+  Search,
+  SlidersHorizontal,
+  Stethoscope,
+} from "lucide-react";
 import { BundeslandPanel } from "@/components/sidebar/BundeslandPanel";
 import { CustomRegionPanel } from "@/components/sidebar/CustomRegionPanel";
+import { HospitalSearchPanel } from "@/components/sidebar/HospitalSearchPanel";
 import { ICDSearchPanel } from "@/components/sidebar/ICDSearchPanel";
 import { OPSSearchPanel } from "@/components/sidebar/OPSSearchPanel";
 import { cn } from "@/lib/utils";
 import { useFilterStore } from "@/store/useFilterStore";
 import type { RegionMode, SidebarPanel } from "@/types";
-import { bundeslandNames } from "@/lib/mockData";
 import {
   Select,
   SelectContent,
@@ -17,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { FieldLabel } from "../ui/field";
 
 interface NavItem {
   label: string;
@@ -27,6 +32,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
+  {
+    label: "Hospital Search",
+    panel: "hospitalSearch",
+    icon: <Building2 className="size-4" />,
+  },
   {
     label: "Bundesland",
     panel: "bundesland",
@@ -51,13 +61,12 @@ const navItems: NavItem[] = [
   },
 ];
 
-const TEST = ["test", "test 2", "test 3"];
-
 const panelContent: Record<SidebarPanel, ReactNode> = {
   bundesland: <BundeslandPanel />,
   customRegion: <CustomRegionPanel />,
   icdSearch: <ICDSearchPanel />,
   opsSearch: <OPSSearchPanel />,
+  hospitalSearch: <HospitalSearchPanel />,
 };
 
 export function Sidebar() {
