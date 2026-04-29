@@ -1,18 +1,18 @@
 import type { StatsScopeDTO } from "@/types";
 
 interface StatsPanelProps {
-  bundesland: string;
+  title: string;
   stats: StatsScopeDTO;
 }
 
-export function StatsPanel({ bundesland, stats }: StatsPanelProps) {
+export function StatsPanel({ title, stats }: StatsPanelProps) {
   return (
     <section className="space-y-5 border-t pt-5">
       <div className="space-y-1">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Statistics
         </p>
-        <h3 className="text-lg font-semibold text-foreground">{bundesland}</h3>
+        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
       </div>
 
       <div className="grid grid-cols-3 gap-3">

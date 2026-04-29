@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type {
-  MapLayerMouseEvent,
-} from "mapbox-gl";
+import type { MapLayerMouseEvent } from "mapbox-gl";
 import type { LayerProps, SourceProps } from "react-map-gl/mapbox";
 import Map, { Layer, Source } from "react-map-gl/mapbox";
+import { RadiusCircle } from "@/components/map/RadiusCircle";
 import { useFilterStore } from "@/store/useFilterStore";
 
 const GERMANY_VIEW_STATE = {
@@ -48,6 +47,8 @@ export function HospitalMap() {
   const regionMode = useFilterStore((state) => state.regionMode);
   const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
+  const radiusPin = useFilterStore((state) => state.radiusPin);
+  const pinRadius = useFilterStore((state) => state.pinRadius);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
@@ -108,6 +109,8 @@ export function HospitalMap() {
   }
 
   const isBundeslandMode = regionMode === "bundesland";
+  const isCustomRegionMode = regionMode === "customRegion";
+
   const fillLayer: FillLayerProps = {
     ...bundeslandFillLayer,
     paint: {
@@ -161,17 +164,21 @@ export function HospitalMap() {
   }
 
   function handleClick(event: MapLayerMouseEvent) {
-    if (!isBundeslandMode) {
+    if (isBundeslandMode) {
+      const feature = event.features?.[0] as GermanyStateFeature | undefined;
+      const name = feature?.properties?.NAME_1 ?? null;
+      if (name) {
+        selectBundesland(name);
+      }
       return;
     }
 
-    const feature = event.features?.[0] as GermanyStateFeature | undefined;
-    const name = feature?.properties?.NAME_1 ?? null;
-
-    if (name) {
-      selectBundesland(name);
+    if (isCustomRegionMode) {
+      pinRadius(event.lngLat.lat, event.lngLat.lng, radiusPin?.radius_km ?? 50);
     }
   }
+
+  const cursor = isBundeslandMode ? "pointer" : isCustomRegionMode ? "crosshair" : "grab";
 
   return (
     <div className="h-full w-full bg-slate-100">
@@ -181,7 +188,7 @@ export function HospitalMap() {
         interactiveLayerIds={isBundeslandMode ? [...INTERACTIVE_LAYER_IDS] : undefined}
         mapStyle="mapbox://styles/mapbox/light-v11"
         mapboxAccessToken={mapboxToken}
-        cursor={isBundeslandMode ? "pointer" : "grab"}
+        cursor={cursor}
         onClick={handleClick}
         onMouseLeave={handleMouseLeave}
         onMouseMove={handleMouseMove}
@@ -191,6 +198,12 @@ export function HospitalMap() {
           <Layer {...fillLayer} />
           <Layer {...borderLayer} />
         </Source>
+        {isCustomRegionMode && radiusPin && (
+          <RadiusCircle
+            pin={radiusPin}
+            onDragEnd={(lat, lon) => pinRadius(lat, lon, radiusPin.radius_km)}
+          />
+        )}
       </Map>
     </div>
   );
