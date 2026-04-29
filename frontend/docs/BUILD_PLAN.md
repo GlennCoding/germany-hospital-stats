@@ -49,8 +49,12 @@ components/
     └── CasesByICDChart.tsx
 hooks/
 ├── useStatistics.ts
-├── useCasesByICD.ts
-└── useProcedures.ts
+├── useBundeslaenderStats.ts
+├── useMapHospitals.ts
+├── useHospitalYear.ts
+├── useHospitalsInRadius.ts
+├── useDiagnosisSearch.ts
+└── useProcedureSearch.ts
 store/
 └── useFilterStore.ts
 lib/
@@ -82,7 +86,7 @@ interface FilterState {
   radiusPin: { lat: number; lon: number; radius_km: number } | null;
 
   // Hospital detail (independent of regionMode)
-  selectedHospitalId: string | null;
+  selectedHospitalId: number | null;   // matches HospitalMapDTO.hospital_id (number)
 
   // ICD/OPS
   selectedICD: string | null;
@@ -100,7 +104,7 @@ interface FilterState {
   pinRadius: (lat: number, lon: number, radius_km: number) => void;
   setRegionMode: (mode: FilterState["regionMode"]) => void;
   setActiveSidebarPanel: (panel: FilterState["activeSidebarPanel"]) => void;
-  setSelectedHospitalId: (id: string | null) => void;
+  setSelectedHospitalId: (id: number | null) => void;
   setSelectedICD: (code: string | null) => void;
   setSelectedOPS: (code: string | null) => void;
   enableComparison: (region: FilterState["compareRegion"]) => void;
@@ -115,49 +119,217 @@ interface FilterState {
 
 For all phases until Phase 7, use **mock data**. The API shape is documented here so your mock data matches the real contract.
 
+The backend runs on `http://localhost:8000`. Routes are registered under these prefixes:
+- `/hospitals` — hospital data and geo queries
+- `/statistics` — aggregate stats by scope
+- `/departments` — department-level data (registered but not used until Phase 8)
+- `/diagnoses` — ICD code search (**must be registered in `backend/routes.py` before Phase 7**)
+- `/procedures` — OPS code search (**must be registered in `backend/routes.py` before Phase 7**)
+
 ```
-GET /statistics
-    ?year=2023
-    ?icd_code=A09                       # optional
-    ?bundesland=Bayern                  # option A
-    ?lat=...&lon=...&radius_km=...      # option B
-    # no region params = national       # option C
+# --- Statistics ---
 
-GET /statistics/cases-by-icd
-    ?year=2023
-    ?bundesland=Bayern                  # optional
-    ?lat=...&lon=...&radius_km=...      # optional
-    ?limit=50
+GET /statistics/
+    ?year=2023                          # required
+    ?bundesland=Bayern                  # scope option A
+    ?lat=...&lon=...&radius_km=...      # scope option B
+    ?hospital_id=42                     # scope option C
+    ?town=Berlin                        # scope option D
+    # no scope params → national        # scope option E
+    ?icd_codes[]=A09&icd_codes[]=B12   # optional: filter top_diagnoses/procedures to these codes
+    ?ops_codes[]=5-470                  # optional: same for procedures
 
-GET /statistics/procedures
+GET /statistics/bundeslaender
+    ?year=2023                          # required
+    ?icd_codes[]=A09                    # optional: filter
+    ?ops_codes[]=5-470                  # optional: filter
+    ?limit=3                            # default 3 — top N diagnoses/procedures per Bundesland
+
+# --- Hospitals ---
+
+GET /hospitals/
+    ?year=2023                          # required
+    ?state=Bayern                       # optional filters
+    ?town=München
+    ?postal_code=80331
+
+GET /hospitals/search
+    ?q=Charité                          # min 2 chars
     ?year=2023
-    ?bundesland=Bayern                  # optional
-    ?lat=...&lon=...&radius_km=...      # optional
-    ?limit=50
+    ?limit=20
+
+GET /hospitals/years                    # returns list of available years (ints)
+
+GET /hospitals/geo/nearest
+    ?lat=...&lon=...                    # required
+    ?year=2023
+    ?limit=5
+
+GET /hospitals/geo/radius
+    ?lat=...&lon=...&radius_km=...      # required
+    ?year=2023
+
+GET /hospitals/{hospital_id}
+GET /hospitals/{hospital_id}/years
+GET /hospitals/{hospital_id}/years/latest
+GET /hospitals/{hospital_id}/years/{year}
+GET /hospitals/{hospital_id}/trend
+
+# --- Diagnoses (ICD autocomplete) ---
+
+GET /diagnoses/search
+    ?q=Appendizitis                     # min 2 chars
+    ?limit=20
+
+GET /diagnoses/{icd_code}
+
+# --- Procedures (OPS autocomplete) ---
+
+GET /procedures/search
+    ?q=Appendektomie                    # min 2 chars
+    ?limit=20
+
+GET /procedures/{ops_code}
+
+# --- Departments ---
+
+GET /departments/{hospital_id}/years/{year}/departments
+    ?limit=3
+
+GET /departments/departments/{department_id}/trend
 ```
 
-**Expected response shapes (for mocking):**
+**Response shapes (for mocking):**
 
 ```typescript
-// GET /statistics
-interface StatisticsResponse {
-  total_beds: number;
-  total_cases: number;
-  total_hospitals: number;
-  top_diagnoses: { icd_code: string; name: string; count: number }[];
-  top_procedures: { ops_code: string; name: string; count: number }[];
+// GET /statistics/
+interface StatsScopeDTO {
+  year: number;
+  scope: "national" | "bundesland" | "town" | "radius" | "hospital";
+  // scope identifiers — only the relevant one is set
+  bundesland?: string;
+  town?: string;
+  hospital_id?: number;
+  lat?: number;
+  lon?: number;
+  radius_km?: number;
+  // aggregates
+  hospital_count: number;
+  total_beds?: number;
+  avg_beds: number;
+  total_inpatient_cases?: number;
+  avg_inpatient_cases: number;
+  total_partial_inpatient_cases?: number;
+  total_outpatient_cases?: number;
+  avg_outpatient_cases: number;
+  top_diagnoses: TopDiagnosisDTO[];
+  top_procedures: TopProcedureDTO[];
 }
 
-// GET /statistics/cases-by-icd
-interface CasesByICDResponse {
-  total_cases: number;
-  items: { icd_code: string; name: string; count: number }[];
+interface TopDiagnosisDTO {
+  icd_code: string;
+  term?: string;          // NOTE: field is "term", not "name"
+  total_cases: number;    // NOTE: field is "total_cases", not "count"
 }
 
-// GET /statistics/procedures
-interface ProceduresResponse {
-  total_procedures: number;
-  items: { ops_code: string; name: string; count: number }[];
+interface TopProcedureDTO {
+  ops_code: string;
+  term?: string;          // NOTE: field is "term", not "name"
+  total_cases: number;
+}
+
+// GET /statistics/bundeslaender
+interface BundeslandStatsDTO {
+  bundesland: string;
+  year: number;
+  hospital_count: number;
+  total_beds?: number;
+  total_inpatient_cases?: number;
+  total_outpatient_cases?: number;
+  top_diagnoses: TopDiagnosisDTO[];
+  top_procedures: TopProcedureDTO[];
+}
+
+// GET /hospitals/ (map rendering, minimal data)
+interface HospitalMapDTO {
+  hospital_year_id: number;
+  hospital_id: number;
+  ik_number: number;
+  name: string;
+  year: number;
+  latitude: number;
+  longitude: number;
+  town: string;
+  state?: string;
+}
+
+// GET /hospitals/{id}/years/{year} (full snapshot)
+interface HospitalYearDTO {
+  id: number;
+  hospital_id: number;
+  ik_number: number;
+  name: string;
+  year: number;
+  street: string;
+  house_number: string;
+  postal_code: string;
+  town: string;
+  state?: string;
+  phone_number: string;
+  website_url?: string;
+  email: string;
+  bed_count: number;
+  inpatient_cases: number;
+  partial_inpatient_cases: number;
+  outpatient_cases: number;
+  latitude: number;
+  longitude: number;
+}
+
+// GET /hospitals/{id}/trend
+interface TrendPointDTO {
+  year: number;
+  bed_count: number;
+  inpatient_cases: number;
+  partial_inpatient_cases: number;
+  outpatient_cases: number;
+}
+
+// GET /hospitals/geo/radius
+interface RadiusResultDTO {
+  total: number;
+  lat: number;
+  lon: number;
+  radius_km: number;
+  results: NearestHospitalDTO[];
+}
+
+interface NearestHospitalDTO extends HospitalMapDTO {
+  distance_m: number;
+}
+
+// GET /diagnoses/search
+interface DiagnosisSearchResultDTO {
+  icd_code: string;
+  term: string;
+}
+
+// GET /procedures/search
+interface ProcedureSearchResultDTO {
+  ops_code: string;
+  term: string;
+}
+
+// GET /departments/{hospital_id}/years/{year}/departments
+interface DepartmentYearDTO {
+  department_year_id: number;
+  department_id: number;
+  classification_number: number;
+  name: string;
+  year: number;
+  inpatient_cases: number;
+  top_diagnoses: TopDiagnosisDTO[];
+  top_procedures: TopProcedureDTO[];
 }
 ```
 
@@ -230,7 +402,7 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 ---
 
-### Phase 3 — Bundesland View
+### Phase 3 — Bundesland View (Implemented ✅)
 
 **Goal:** Click a Bundesland on the map or select from dropdown. See mock stats.
 
@@ -241,7 +413,7 @@ pnpm add -D @types/mapbox-gl tailwindcss
 3. In `BundeslandPanel.tsx`: add a dropdown/select input listing all 16 Bundesländer. Selecting one updates `store.selectedBundesland` and the map highlights that polygon
 4. Keep map and dropdown in sync — clicking the map updates the dropdown and vice versa
 5. Create `StatsPanel.tsx` as a right-side panel (or bottom section of sidebar) that appears when a Bundesland is selected
-6. Create mock data in `lib/mockData.ts` matching the `StatisticsResponse` shape
+6. Create mock data in `lib/mockData.ts` matching the `StatsScopeDTO` shape (with `scope: "bundesland"`)
 7. Display in StatsPanel: total beds, total cases, total hospitals, top 3 diagnoses, top 3 procedures
 8. Add a "deselect" button or click-away behavior to clear the selection
 9. When no Bundesland is selected, show a prompt: "Click a Bundesland or select from dropdown"
@@ -270,8 +442,13 @@ pnpm add -D @types/mapbox-gl tailwindcss
 4. In `CustomRegionPanel.tsx`: show lat/lon input fields (synced with pin position) and a radius slider (range: 10–200 km)
 5. Changing the slider updates `store.radiusPin.radius_km` and the circle redraws
 6. Typing coordinates into the inputs moves the pin and circle
-7. When a pin is placed, show `StatsPanel` with mock stats for that region
-8. Add a "Clear pin" button to remove the radius overlay
+7. When a pin is placed, show `StatsPanel` with mock stats (shape: `StatsScopeDTO` with `scope: "radius"`)
+8. Also show a hospital count badge derived from mock `RadiusResultDTO` (total hospitals in radius)
+9. Add a "Clear pin" button to remove the radius overlay
+
+**Mock data for this phase:**
+- `StatsScopeDTO` with `scope: "radius"`, `lat`, `lon`, `radius_km` set, and realistic aggregates
+- `RadiusResultDTO` with a `total` count and a short `results` array of `NearestHospitalDTO`
 
 **Verify:** Double-click or click the map in custom region mode, see a red circle appear. Drag the pin, the circle follows. Adjust the slider, the circle grows/shrinks. Mock stats appear.
 
@@ -283,13 +460,14 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 **Steps:**
 
-1. Create mock hospital data: array of 20–30 hospitals with `{ id, name, lat, lon, bundesland, beds, topDiagnoses, topProcedures }`
-2. Create `HospitalMarkers.tsx`: render each hospital as a small circle marker on the map
-3. On click, set `store.selectedHospitalId`
-4. Create `HospitalDetailPanel.tsx`: a right-side overlay panel showing the selected hospital's details (name, location, beds, top diagnoses/procedures)
-5. This panel works **independently of regionMode** — you can be in Bundesland view and still click a hospital
-6. Add a close button to dismiss the detail panel
-7. Highlight the selected hospital marker (larger size or different color)
+1. Create mock hospital data matching `HospitalMapDTO` shape: array of 20–30 hospitals with `{ hospital_year_id, hospital_id, ik_number, name, year, latitude, longitude, town, state }`. Note: beds are NOT in the map DTO — they come from the year snapshot.
+2. Create a second mock matching `HospitalYearDTO` for the detail view, keyed by `hospital_id`. This includes `bed_count`, `inpatient_cases`, `outpatient_cases`, `street`, `house_number`, `postal_code`, `phone_number`, `website_url`, `email`.
+3. Create `HospitalMarkers.tsx`: render each hospital as a small circle marker using `latitude`/`longitude` from `HospitalMapDTO`
+4. On click, set `store.selectedHospitalId` to `hospital_id` (the stable ID, not `hospital_year_id`)
+5. Create `HospitalDetailPanel.tsx`: a right-side overlay panel. Look up the selected hospital's `HospitalYearDTO` mock by `hospital_id`. Display: name, town/state, address, bed count, inpatient/outpatient cases, website.
+6. This panel works **independently of regionMode** — you can be in Bundesland view and still click a hospital
+7. Add a close button to dismiss the detail panel (sets `selectedHospitalId` to null)
+8. Highlight the selected hospital marker (larger size or different color)
 
 **Verify:** You see hospital dots on the map. Click one, a detail panel slides in from the right showing its info. Close it, panel disappears. Switch to Bundesland mode — hospitals are still visible and clickable.
 
@@ -301,9 +479,9 @@ pnpm add -D @types/mapbox-gl tailwindcss
 
 **Steps:**
 
-1. In `ICDSearchPanel.tsx`: add a search input with autocomplete. Use a mock list of ~20 ICD codes with names
+1. In `ICDSearchPanel.tsx`: add a search input with autocomplete. Use a mock list of ~20 entries matching `DiagnosisSearchResultDTO` shape: `{ icd_code: string; term: string }`.
 2. Selecting an ICD code sets `store.selectedICD`
-3. When an ICD is selected, compute choropleth data: for each Bundesland, calculate a mock percentage of national cases
+3. When an ICD is selected, load mock choropleth data matching `list[BundeslandStatsDTO]` — one entry per Bundesland. To get the ICD-specific case count per Bundesland, read `item.top_diagnoses[0].total_cases` (the filtered endpoint returns only the selected ICD in `top_diagnoses`). **Do not use `item.total_inpatient_cases` — that is the Bundesland's total across all diagnoses and does not change with ICD filter.** Compute each Bundesland's share by dividing its `top_diagnoses[0].total_cases` by the sum across all 16 Bundesländer.
 4. Pass this data to `BundeslandLayer.tsx` which applies a color scale:
 
 ```
@@ -315,9 +493,14 @@ fill-color: interpolate(linear, percentage)
   40% → #08306b (darkest)
 ```
 
-5. Below the search, show a **Fallzahlen list** — sorted list of Bundesländer with their case counts for the selected ICD
+5. Below the search, show a **Fallzahlen list** — sorted list of Bundesländer with their `top_diagnoses[0].total_cases` for the selected ICD, derived from the same `BundeslandStatsDTO` list. Handle Bundesländer where `top_diagnoses` is empty (zero cases) by showing 0.
 6. Add a "Clear" button to reset ICD selection and return map to normal
-7. Replicate the same pattern for `OPSSearchPanel.tsx` with OPS codes and procedure counts
+7. Replicate the same pattern for `OPSSearchPanel.tsx` using mock entries matching `ProcedureSearchResultDTO` shape: `{ ops_code: string; term: string }`. For choropleth, use `item.top_procedures[0].total_cases` (not any top-level total field) — same logic as ICD.
+
+**Mock data for this phase:**
+- `DiagnosisSearchResultDTO[]` — 20 entries with realistic ICD codes and German terms
+- `ProcedureSearchResultDTO[]` — 20 entries with realistic OPS codes and German terms
+- `BundeslandStatsDTO[]` — all 16 Bundesländer with varying `total_inpatient_cases` (used for both ICD and OPS choropleth)
 
 **Verify:** Search for "A09", select it. Map turns into a heatmap. Bayern might be dark blue (high share), Bremen light blue (low share). A sorted list below shows case numbers per Bundesland.
 
@@ -327,21 +510,50 @@ fill-color: interpolate(linear, percentage)
 
 **Goal:** All mock data replaced with real API calls via React Query.
 
+**Pre-requisite:** Register the diagnosis and procedure routers in `backend/routes.py`:
+```python
+from backend.modules.diagnosis.router import router as diagnosis_router
+from backend.modules.procedure.router import router as procedure_router
+
+router.include_router(diagnosis_router, prefix="/diagnoses", tags=["diagnoses"])
+router.include_router(procedure_router, prefix="/procedures", tags=["procedures"])
+```
+
 **Steps:**
 
-1. Create `lib/api.ts` with fetch functions for each endpoint: `fetchStatistics`, `fetchCasesByICD`, `fetchProcedures`
-2. Each function accepts a params object, builds a query string, and calls the backend
-3. Create React Query hooks in `hooks/`:
-   - `useStatistics()` — reads regionMode, selectedBundesland, radiusPin, selectedICD from store, builds params, calls `fetchStatistics`
-   - `useCasesByICD()` — reads filters from store, calls `fetchCasesByICD`
-   - `useProcedures()` — reads filters from store, calls `fetchProcedures`
-4. Replace all mock data references in StatsPanel, HospitalDetailPanel, ICDSearchPanel, OPSSearchPanel with these hooks
-5. Add loading states: use skeleton loaders from shadcn/ui in every panel
-6. Add error states: show a red error banner with retry button
-7. For choropleth, fetch all 16 Bundesländer in parallel using `Promise.all`, then compute percentages against the national total
-8. Set `staleTime: 5 * 60 * 1000` on queries to avoid excessive refetching
+1. Create `lib/api.ts` with typed fetch functions for each endpoint:
+   - `fetchStatistics(params)` → `StatsScopeDTO` — calls `GET /statistics/`
+   - `fetchBundeslaenderStats(params)` → `BundeslandStatsDTO[]` — calls `GET /statistics/bundeslaender`
+   - `fetchMapHospitals(params)` → `HospitalMapDTO[]` — calls `GET /hospitals/`
+   - `fetchHospitalYear(hospital_id, year)` → `HospitalYearDTO` — calls `GET /hospitals/{id}/years/{year}`
+   - `fetchHospitalTrend(hospital_id)` → `TrendPointDTO[]` — calls `GET /hospitals/{id}/trend`
+   - `fetchHospitalsInRadius(params)` → `RadiusResultDTO` — calls `GET /hospitals/geo/radius`
+   - `searchDiagnoses(q)` → `DiagnosisSearchResultDTO[]` — calls `GET /diagnoses/search?q=`
+   - `searchProcedures(q)` → `ProcedureSearchResultDTO[]` — calls `GET /procedures/search?q=`
+   - `fetchAvailableYears()` → `number[]` — calls `GET /hospitals/years`
 
-**Verify:** Open the app, select Bayern — real data loads with a loading skeleton. Network tab shows correct API calls. Error handling works when backend is down.
+2. Note on query string arrays: FastAPI expects repeated params for lists, e.g. `?icd_codes=A09&icd_codes=B12`. Use `URLSearchParams.append()` in a loop — do not use `icd_codes[]=` or comma-separated values.
+
+3. Create React Query hooks in `hooks/`:
+   - `useStatistics()` — reads `regionMode`, `selectedBundesland`, `radiusPin`, `selectedICD`, `selectedOPS`, `year` from store; builds params; calls `fetchStatistics`. Query key: `["statistics", { regionMode, selectedBundesland, radiusPin, selectedICD, selectedOPS, year }]`
+   - `useBundeslaenderStats()` — reads `selectedICD`, `selectedOPS`, `year`; calls `fetchBundeslaenderStats`. Used for choropleth.
+   - `useMapHospitals()` — reads `year`; calls `fetchMapHospitals`
+   - `useHospitalYear(hospital_id)` — also reads `year`; calls `fetchHospitalYear`
+   - `useHospitalsInRadius()` — reads `radiusPin`; calls `fetchHospitalsInRadius`
+   - `useDiagnosisSearch(q)` — enabled when `q.length >= 2`; calls `searchDiagnoses`
+   - `useProcedureSearch(q)` — enabled when `q.length >= 2`; calls `searchProcedures`
+
+4. Replace all mock data in StatsPanel, HospitalDetailPanel, ICDSearchPanel, OPSSearchPanel, HospitalMarkers, and CustomRegionPanel with these hooks.
+
+5. Add loading states: use skeleton loaders from shadcn/ui in every panel.
+
+6. Add error states: show a red error banner with retry button.
+
+7. For choropleth, `useBundeslaenderStats()` already returns all 16 Bundesländer in one call. Extract the ICD-specific count from `item.top_diagnoses[0].total_cases` (or `item.top_procedures[0].total_cases` for OPS), then compute each Bundesland's share against the sum of those values across all 16 items. Do not use `total_inpatient_cases` — that is the Bundesland's total load, not the filtered count.
+
+8. Set `staleTime: 5 * 60 * 1000` on all queries to avoid excessive refetching.
+
+**Verify:** Open the app, select Bayern — real data loads with a loading skeleton. Network tab shows `GET /statistics/?year=2023&bundesland=Bayern`. Error handling works when backend is down. ICD autocomplete hits `/diagnoses/search?q=`.
 
 ---
 
@@ -355,9 +567,9 @@ fill-color: interpolate(linear, percentage)
 2. Clicking it sets `store.comparisonEnabled = true` and prompts the user to select a second region
 3. The second region can be a Bundesland (dropdown) or a custom radius (click map for second pin)
 4. Store the comparison region in `store.compareRegion`
-5. Create `ComparisonPanel.tsx`: fetches stats for both regions in parallel using two separate React Query calls
-6. Renders two stat cards side by side with identical layout for easy visual comparison
-7. Highlight differences: if one region has significantly more beds or cases, subtly color the higher value green
+5. Create `ComparisonPanel.tsx`: fetches `StatsScopeDTO` for both regions in parallel using two separate React Query calls (one per scope). Each call hits `GET /statistics/` with the appropriate scope params.
+6. Renders two stat cards side by side. Fields to compare: `hospital_count`, `total_beds`, `total_inpatient_cases`, `avg_beds`, `avg_inpatient_cases`, `top_diagnoses`, `top_procedures`.
+7. Highlight differences: if one region has a higher `total_inpatient_cases` or `total_beds`, subtly color the higher value green.
 8. Add a "Cancel comparison" button to exit comparison mode
 9. On the map, visually distinguish the two regions (e.g., primary = blue highlight, comparison = orange highlight)
 
