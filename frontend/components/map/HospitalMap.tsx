@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { MapLayerMouseEvent } from "mapbox-gl";
+import type { MapMouseEvent } from "mapbox-gl";
 import type { LayerProps, SourceProps } from "react-map-gl/mapbox";
 import Map, { Layer, Source } from "react-map-gl/mapbox";
+import { HospitalMarkers } from "@/components/map/HospitalMarkers";
 import { RadiusCircle } from "@/components/map/RadiusCircle";
 import { useFilterStore } from "@/store/useFilterStore";
 
@@ -150,7 +151,7 @@ export function HospitalMap() {
     },
   };
 
-  function handleMouseMove(event: MapLayerMouseEvent) {
+  function handleMouseMove(event: MapMouseEvent) {
     if (!isBundeslandMode) {
       return;
     }
@@ -163,7 +164,7 @@ export function HospitalMap() {
     setHoveredBundesland(null);
   }
 
-  function handleClick(event: MapLayerMouseEvent) {
+  function handleClick(event: MapMouseEvent) {
     if (isBundeslandMode) {
       const feature = event.features?.[0] as GermanyStateFeature | undefined;
       const name = feature?.properties?.NAME_1 ?? null;
@@ -178,14 +179,20 @@ export function HospitalMap() {
     }
   }
 
-  const cursor = isBundeslandMode ? "pointer" : isCustomRegionMode ? "crosshair" : "grab";
+  const cursor = isBundeslandMode
+    ? "pointer"
+    : isCustomRegionMode
+      ? "crosshair"
+      : "grab";
 
   return (
     <div className="h-full w-full bg-slate-100">
       <Map
         dragPan={!isBundeslandMode}
         initialViewState={GERMANY_VIEW_STATE}
-        interactiveLayerIds={isBundeslandMode ? [...INTERACTIVE_LAYER_IDS] : undefined}
+        interactiveLayerIds={
+          isBundeslandMode ? [...INTERACTIVE_LAYER_IDS] : undefined
+        }
         mapStyle="mapbox://styles/mapbox/light-v11"
         mapboxAccessToken={mapboxToken}
         cursor={cursor}
@@ -198,6 +205,7 @@ export function HospitalMap() {
           <Layer {...fillLayer} />
           <Layer {...borderLayer} />
         </Source>
+        <HospitalMarkers />
         {isCustomRegionMode && radiusPin && (
           <RadiusCircle
             pin={radiusPin}
