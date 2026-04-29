@@ -1,4 +1,4 @@
-import type { BundeslandStatsDTO, DiagnosisSearchResultDTO, HospitalMapDTO, HospitalYearDTO, RadiusResultDTO, StatsScopeDTO } from "@/types";
+import type { BundeslandStatsDTO, DiagnosisSearchResultDTO, HospitalMapDTO, HospitalYearDTO, ProcedureSearchResultDTO, RadiusResultDTO, StatsScopeDTO } from "@/types";
 
 export const bundeslandNames = [
   "Baden-Württemberg",
@@ -179,6 +179,29 @@ export const mockDiagnosisSearch: DiagnosisSearchResultDTO[] = [
   { icd_code: "K57", term: "Divertikulose des Darmes" },
   { icd_code: "E78", term: "Störungen des Lipoproteinstoffwechsels und der sonstigen Lipidemien" },
   { icd_code: "N18", term: "Chronische Nierenkrankheit" },
+];
+
+export const mockProcedureSearch: ProcedureSearchResultDTO[] = [
+  { ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung" },
+  { ops_code: "5-470", term: "Appendektomie" },
+  { ops_code: "8-837", term: "Perkutan-transluminale Gefäßintervention an Herz und Koronargefäßen" },
+  { ops_code: "1-275", term: "Diagnostische Herzkatheterisierung" },
+  { ops_code: "5-511", term: "Cholezystektomie" },
+  { ops_code: "5-820", term: "Implantation einer Endoprothese am Hüftgelenk" },
+  { ops_code: "5-812", term: "Arthroskopische Operation am Gelenkknorpel und an den Menisken" },
+  { ops_code: "5-361", term: "Anlegen eines aortokoronaren Bypass" },
+  { ops_code: "5-469", term: "Andere Operationen am Darm" },
+  { ops_code: "8-800", term: "Transfusion von Vollblut, Erythrozytenkonzentrat und Thrombozytenkonzentrat" },
+  { ops_code: "1-207", term: "Elektroenzephalographie (EEG)" },
+  { ops_code: "5-493", term: "Operative Behandlung von Hämorrhoiden" },
+  { ops_code: "8-930", term: "Monitoring von Atmung, Herz und Kreislauf" },
+  { ops_code: "5-530", term: "Verschluss einer Hernia inguinalis" },
+  { ops_code: "8-831", term: "Legen und Wechsel eines Katheters in zentralvenöse Gefäße" },
+  { ops_code: "5-900", term: "Einfache Wiederherstellung der Oberflächenkontinuität an Haut und Unterhaut" },
+  { ops_code: "1-632", term: "Diagnostische Ösophagogastroduodenoskopie" },
+  { ops_code: "5-856", term: "Neurolyse und Dekompression eines Nerven" },
+  { ops_code: "5-572", term: "Zystostomie" },
+  { ops_code: "8-560", term: "Anwendung von natürlichem oder künstlichem Licht zu therapeutischen Zwecken" },
 ];
 
 // top_diagnoses[0] simulates the ICD-filtered response from GET /statistics/bundeslaender

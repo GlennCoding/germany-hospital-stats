@@ -33,23 +33,38 @@ export function HospitalMap() {
   const radiusPin = useFilterStore((state) => state.radiusPin);
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const selectedICD = useFilterStore((state) => state.selectedICD);
+  const selectedOPS = useFilterStore((state) => state.selectedOPS);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
 
   const choroplethColorMap = useMemo(() => {
-    if (!selectedICD) return null;
-    const total = mockBundeslaenderStats.reduce(
-      (sum, b) => sum + (b.top_diagnoses[0]?.total_cases ?? 0),
-      0,
-    );
-    return Object.fromEntries(
-      mockBundeslaenderStats.map((b) => {
-        const share = (b.top_diagnoses[0]?.total_cases ?? 0) / total;
-        return [b.bundesland, choroplethColor(share)];
-      }),
-    );
-  }, [selectedICD]);
+    if (selectedICD) {
+      const total = mockBundeslaenderStats.reduce(
+        (sum, b) => sum + (b.top_diagnoses[0]?.total_cases ?? 0),
+        0,
+      );
+      return Object.fromEntries(
+        mockBundeslaenderStats.map((b) => {
+          const share = (b.top_diagnoses[0]?.total_cases ?? 0) / total;
+          return [b.bundesland, choroplethColor(share)];
+        }),
+      );
+    }
+    if (selectedOPS) {
+      const total = mockBundeslaenderStats.reduce(
+        (sum, b) => sum + (b.top_procedures[0]?.total_cases ?? 0),
+        0,
+      );
+      return Object.fromEntries(
+        mockBundeslaenderStats.map((b) => {
+          const share = (b.top_procedures[0]?.total_cases ?? 0) / total;
+          return [b.bundesland, choroplethColor(share)];
+        }),
+      );
+    }
+    return null;
+  }, [selectedICD, selectedOPS]);
 
   useEffect(() => {
     let isMounted = true;
