@@ -117,14 +117,14 @@ interface FilterState {
 
 ## API Endpoints (for later integration)
 
-For all phases until Phase 7, use **mock data**. The API shape is documented here so your mock data matches the real contract.
+For all phases until Phase 8, use **mock data**. The API shape is documented here so your mock data matches the real contract.
 
 The backend runs on `http://localhost:8000`. Routes are registered under these prefixes:
 - `/hospitals` — hospital data and geo queries
 - `/statistics` — aggregate stats by scope
-- `/departments` — department-level data (registered but not used until Phase 8)
-- `/diagnoses` — ICD code search (**must be registered in `backend/routes.py` before Phase 7**)
-- `/procedures` — OPS code search (**must be registered in `backend/routes.py` before Phase 7**)
+- `/departments` — department-level data (registered but not used until Phase 9)
+- `/diagnoses` — ICD code search (**must be registered in `backend/routes.py` before Phase 8**)
+- `/procedures` — OPS code search (**must be registered in `backend/routes.py` before Phase 8**)
 
 ```
 # --- Statistics ---
@@ -507,7 +507,36 @@ In choropleth mode, hover increases fill opacity (0.7 → 0.9); the selected-Bun
 
 ---
 
-### Phase 7 — Replace Mocks with Real API
+### Phase 7 — Individual Hospital Search Sidebar Section
+
+**Goal:** A new sidebar section that lets users search for and select an individual hospital by name (independent of the map). Selecting a result drives the existing hospital detail flow.
+
+**Steps:**
+
+1. Extend the Zustand store: add `"hospitalSearch"` to `activeSidebarPanel`'s union type (`"bundesland" | "customRegion" | "icdSearch" | "opsSearch" | "hospitalSearch"`). No change to `regionMode` — hospital search, like ICD/OPS, leaves map interaction mode untouched.
+2. In `Sidebar.tsx`, add a new menu item **"Hospital Search"** below the existing entries. Clicking it sets `activeSidebarPanel = "hospitalSearch"` and renders the new panel below the menu. Keep the active-state styling consistent with the other items.
+3. Create `components/sidebar/HospitalSearchPanel.tsx`:
+   - Search input with debounced autocomplete (min 2 chars), matching the `HospitalMapDTO` shape: `{ hospital_id, name, town, state, latitude, longitude, ... }`.
+   - For mock data in this phase, reuse the 20–30 hospital fixtures from Phase 5 and filter client-side by `name`/`town` (case-insensitive substring match). The shape mirrors the future `GET /hospitals/search` endpoint so the swap in Phase 8 is trivial.
+   - Render results as a scrollable list. Each row shows: hospital name (bold), town + state (muted), and a small "View" affordance.
+   - Empty / no-results / loading states styled with shadcn/ui skeletons and a friendly empty-state message.
+4. Selecting a result:
+   - Sets `store.selectedHospitalId = result.hospital_id` (reuses the existing field — do NOT introduce a parallel piece of state).
+   - Opens the existing `HospitalDetailPanel` exactly as if the user had clicked the marker on the map.
+   - Calls the map's `flyTo({ center: [longitude, latitude], zoom: 12 })` so the selected hospital is centered. Expose a `flyTo` ref or a small Zustand action (`setMapFlyTo`) the map subscribes to — pick whichever matches the existing pattern in the repo.
+   - Highlights the selected marker on the map (same red highlight as Phase 5).
+5. Add a small "Clear selection" button at the top of the panel when a hospital is selected — clears `selectedHospitalId` and closes the detail panel, but keeps the search query so the user can pick another hit.
+6. Keyboard: ↑/↓ navigate results, Enter selects, Esc clears the input. Make sure focus management does not steal focus from the map.
+7. The panel works **independently of regionMode** — the user can be in Bundesland, Custom Region, ICD, or OPS mode and still search/select a hospital. The existing map click-to-select behavior continues to work in parallel.
+
+**Mock data for this phase:**
+- Reuse `mockHospitals: HospitalMapDTO[]` and `mockHospitalYears: Record<number, HospitalYearDTO>` from Phase 5 — no new fixtures required.
+
+**Verify:** Click the new "Hospital Search" sidebar item. Type "char" — Charité shows up in the result list. Click it — the map flies to its location, the marker turns red, and the existing HospitalDetailPanel opens on the right. Switch to Bundesland mode — the search panel and selection still work. Click "Clear selection" — the detail panel closes, the search query stays.
+
+---
+
+### Phase 8 — Replace Mocks with Real API
 
 **Goal:** All mock data replaced with real API calls via React Query.
 
@@ -558,7 +587,7 @@ router.include_router(procedure_router, prefix="/procedures", tags=["procedures"
 
 ---
 
-### Phase 8 — Comparison Mode
+### Phase 9 — Comparison Mode
 
 **Goal:** Compare two regions side by side.
 
@@ -582,7 +611,7 @@ router.include_router(procedure_router, prefix="/procedures", tags=["procedures"
 
 - **Store drives everything.** Components never hold local state for filters or selections. All filter state lives in Zustand. React Query keys are derived from the store.
 - **Sidebar panel selection is independent.** `activeSidebarPanel` is separate from `regionMode` so ICD/OPS panels can open without changing map interaction mode.
-- **Mock first, integrate later.** Phases 1–6 use mock data. Phase 7 swaps in real API calls. This means frontend progress is never blocked by backend.
+- **Mock first, integrate later.** Phases 1–7 use mock data. Phase 8 swaps in real API calls. This means frontend progress is never blocked by backend.
 - **regionMode gates map behavior.** In "bundesland" mode, polygons are clickable. In "customRegion" mode, map clicks place pins. The map component checks regionMode before handling any click.
 - **Hospital detail is independent.** `selectedHospitalId` is separate from `regionMode`. A user can view hospital details while in any mode.
 - **Each phase is demoable.** After completing any phase, the app should work end to end with no broken states or blank screens.
