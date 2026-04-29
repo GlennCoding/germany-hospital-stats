@@ -33,6 +33,7 @@ export function RadiusCircle({ pin, onDragEnd }: RadiusCircleProps) {
         latitude={pin.lat}
         draggable
         onDragEnd={(e) => onDragEnd(e.lngLat.lat, e.lngLat.lng)}
+        color="#ef4444"
       />
     </>
   );
