@@ -1,4 +1,4 @@
-import type { HospitalMapDTO, HospitalYearDTO, RadiusResultDTO, StatsScopeDTO } from "@/types";
+import type { BundeslandStatsDTO, DiagnosisSearchResultDTO, HospitalMapDTO, HospitalYearDTO, RadiusResultDTO, StatsScopeDTO } from "@/types";
 
 export const bundeslandNames = [
   "Baden-Württemberg",
@@ -157,6 +157,50 @@ export const mockHospitalDetails: Record<number, HospitalYearDTO> = {
   24: { id: 2423, hospital_id: 24, ik_number: 262200001, name: "Universitätsklinikum des Saarlandes",     year: 2023, street: "Kirrberger Straße",       house_number: "100", postal_code: "66421", town: "Homburg",              state: "Saarland",                phone_number: "+49 6841 16-0",        website_url: "https://www.uks.eu",                   email: "info@uks.eu",                       bed_count: 1500, inpatient_cases: 60000,  partial_inpatient_cases: 4800,  outpatient_cases: 305000, latitude: 49.3178, longitude: 7.3430  },
   25: { id: 2523, hospital_id: 25, ik_number: 262300001, name: "Universitätsklinikum Greifswald",         year: 2023, street: "Ferdinand-Sauerbruch-Straße", house_number: "1", postal_code: "17475", town: "Greifswald",          state: "Mecklenburg-Vorpommern",  phone_number: "+49 3834 86-0",        website_url: "https://www.medizin.uni-greifswald.de", email: "info@uni-greifswald.de",           bed_count: 780,  inpatient_cases: 30000,  partial_inpatient_cases: 2400,  outpatient_cases: 148000, latitude: 54.0925, longitude: 13.3875 },
 };
+
+export const mockDiagnosisSearch: DiagnosisSearchResultDTO[] = [
+  { icd_code: "I10", term: "Essentielle (primäre) Hypertonie" },
+  { icd_code: "E11", term: "Diabetes mellitus, Typ 2" },
+  { icd_code: "J18", term: "Pneumonie, nicht näher bezeichnet" },
+  { icd_code: "I50", term: "Herzinsuffizienz" },
+  { icd_code: "K35", term: "Akute Appendizitis" },
+  { icd_code: "N39", term: "Sonstige Krankheiten des Harnsystems" },
+  { icd_code: "I21", term: "Akuter Myokardinfarkt" },
+  { icd_code: "J44", term: "Sonstige chronische obstruktive Lungenkrankheit" },
+  { icd_code: "C34", term: "Bösartige Neubildung der Bronchien und der Lunge" },
+  { icd_code: "M54", term: "Rückenschmerzen" },
+  { icd_code: "F32", term: "Depressive Episode" },
+  { icd_code: "G45", term: "Zerebrale transitorische Ischämie und verwandte Syndrome" },
+  { icd_code: "S72", term: "Fraktur des Femurs" },
+  { icd_code: "K80", term: "Cholelithiasis" },
+  { icd_code: "I63", term: "Hirninfarkt" },
+  { icd_code: "C61", term: "Bösartige Neubildung der Prostata" },
+  { icd_code: "J06", term: "Akute Infektionen der oberen Atemwege, mehrere und nicht näher bezeichnete Lokalisationen" },
+  { icd_code: "K57", term: "Divertikulose des Darmes" },
+  { icd_code: "E78", term: "Störungen des Lipoproteinstoffwechsels und der sonstigen Lipidemien" },
+  { icd_code: "N18", term: "Chronische Nierenkrankheit" },
+];
+
+// top_diagnoses[0] simulates the ICD-filtered response from GET /statistics/bundeslaender
+// top_procedures[0] is included for future OPS choropleth (Phase 6 OPS / Phase 7)
+export const mockBundeslaenderStats: BundeslandStatsDTO[] = [
+  { bundesland: "Nordrhein-Westfalen",   year: 2023, hospital_count: 350, total_beds: 118000, total_inpatient_cases: 3800000, top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 142000 }], top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 98000 }] },
+  { bundesland: "Bayern",                year: 2023, hospital_count: 372, total_beds: 75000,  total_inpatient_cases: 2600000, top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 108000 }], top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 74000 }] },
+  { bundesland: "Baden-Württemberg",     year: 2023, hospital_count: 295, total_beds: 58000,  total_inpatient_cases: 2100000, top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 88000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 61000 }] },
+  { bundesland: "Niedersachsen",         year: 2023, hospital_count: 198, total_beds: 42000,  total_inpatient_cases: 1500000, top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 64000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 44000 }] },
+  { bundesland: "Hessen",                year: 2023, hospital_count: 157, total_beds: 36000,  total_inpatient_cases: 1200000, top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 52000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 36000 }] },
+  { bundesland: "Berlin",                year: 2023, hospital_count: 78,  total_beds: 22000,  total_inpatient_cases: 840000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 38000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 26000 }] },
+  { bundesland: "Sachsen",               year: 2023, hospital_count: 88,  total_beds: 24000,  total_inpatient_cases: 760000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 34000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 23000 }] },
+  { bundesland: "Rheinland-Pfalz",       year: 2023, hospital_count: 96,  total_beds: 20000,  total_inpatient_cases: 680000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 30000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 21000 }] },
+  { bundesland: "Schleswig-Holstein",    year: 2023, hospital_count: 90,  total_beds: 16000,  total_inpatient_cases: 560000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 24000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 16500 }] },
+  { bundesland: "Brandenburg",           year: 2023, hospital_count: 55,  total_beds: 14000,  total_inpatient_cases: 470000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 20000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 14000 }] },
+  { bundesland: "Thüringen",             year: 2023, hospital_count: 45,  total_beds: 12000,  total_inpatient_cases: 400000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 17000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 12000 }] },
+  { bundesland: "Sachsen-Anhalt",        year: 2023, hospital_count: 50,  total_beds: 13000,  total_inpatient_cases: 420000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 18000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 12500 }] },
+  { bundesland: "Hamburg",               year: 2023, hospital_count: 62,  total_beds: 13500,  total_inpatient_cases: 430000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 19000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 13000 }] },
+  { bundesland: "Mecklenburg-Vorpommern",year: 2023, hospital_count: 38,  total_beds: 9000,   total_inpatient_cases: 300000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 13000 }],  top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 9000 }] },
+  { bundesland: "Saarland",              year: 2023, hospital_count: 24,  total_beds: 6000,   total_inpatient_cases: 200000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 8500 }],   top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 5800 }] },
+  { bundesland: "Bremen",                year: 2023, hospital_count: 17,  total_beds: 4500,   total_inpatient_cases: 150000,  top_diagnoses: [{ icd_code: "I10", term: "Essentielle Hypertonie", total_cases: 6000 }],   top_procedures: [{ ops_code: "8-980", term: "Intensivmedizinische Komplexbehandlung", total_cases: 4100 }] },
+];
 
 export const mockRadiusResult: RadiusResultDTO = {
   total: 12,
