@@ -65,7 +65,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-full w-[380px] shrink-0 flex-col border-r bg-card">
+    <aside className="flex h-full w-95 shrink-0 flex-col border-r bg-card">
       <div className="border-b px-6 py-6">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Hospital Map App

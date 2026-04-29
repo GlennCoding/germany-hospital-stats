@@ -1,10 +1,159 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { StatsPanel } from "@/components/panels/StatsPanel";
+import { mockRadiusResult, mockRadiusStats } from "@/lib/mockData";
+import { useFilterStore } from "@/store/useFilterStore";
+
 export function CustomRegionPanel() {
+  const radiusPin = useFilterStore((state) => state.radiusPin);
+  const pinRadius = useFilterStore((state) => state.pinRadius);
+  const clearPin = useFilterStore((state) => state.clearPin);
+
+  // Hold the in-progress string only while the field is focused.
+  // When not focused, fall back to the store value so map clicks / drags
+  // are reflected immediately without an effect.
+  const [latFocused, setLatFocused] = useState(false);
+  const [lonFocused, setLonFocused] = useState(false);
+  const [latDraft, setLatDraft] = useState("");
+  const [lonDraft, setLonDraft] = useState("");
+
+  const displayLat = latFocused ? latDraft : (radiusPin?.lat.toFixed(4) ?? "");
+  const displayLon = lonFocused ? lonDraft : (radiusPin?.lon.toFixed(4) ?? "");
+
+  function handleLatChange(value: string) {
+    setLatDraft(value);
+    const lat = parseFloat(value);
+    const lon = radiusPin?.lon ?? parseFloat(displayLon);
+    if (isFinite(lat) && isFinite(lon)) {
+      pinRadius(lat, lon, radiusPin?.radius_km ?? 50);
+    }
+  }
+
+  function handleLonChange(value: string) {
+    setLonDraft(value);
+    const lat = radiusPin?.lat ?? parseFloat(displayLat);
+    const lon = parseFloat(value);
+    if (isFinite(lat) && isFinite(lon)) {
+      pinRadius(lat, lon, radiusPin?.radius_km ?? 50);
+    }
+  }
+
+  function handleRadiusChange(value: number) {
+    if (radiusPin) {
+      pinRadius(radiusPin.lat, radiusPin.lon, value);
+    }
+  }
+
+  function handleClear() {
+    clearPin();
+    setLatDraft("");
+    setLonDraft("");
+  }
+
   return (
-    <div className="space-y-2">
-      <h2 className="text-lg font-semibold text-foreground">Custom Region</h2>
-      <p className="text-sm leading-6 text-muted-foreground">
-        Place a pin and adjust its radius here in the next phase.
-      </p>
+    <div className="flex h-full flex-col">
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <h2 className="text-lg font-semibold text-foreground">Custom Region</h2>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Click the map to place a pin, then adjust the radius.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Latitude
+              </label>
+              <input
+                type="number"
+                step="0.0001"
+                placeholder="e.g. 48.1351"
+                value={displayLat}
+                onFocus={() => { setLatFocused(true); setLatDraft(displayLat); }}
+                onBlur={() => setLatFocused(false)}
+                onChange={(e) => handleLatChange(e.target.value)}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Longitude
+              </label>
+              <input
+                type="number"
+                step="0.0001"
+                placeholder="e.g. 11.5820"
+                value={displayLon}
+                onFocus={() => { setLonFocused(true); setLonDraft(displayLon); }}
+                onBlur={() => setLonFocused(false)}
+                onChange={(e) => handleLonChange(e.target.value)}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Radius
+              </label>
+              <span className="text-sm font-semibold text-foreground">
+                {radiusPin?.radius_km ?? 50} km
+              </span>
+            </div>
+            <input
+              type="range"
+              min={10}
+              max={200}
+              step={5}
+              value={radiusPin?.radius_km ?? 50}
+              disabled={!radiusPin}
+              onChange={(e) => handleRadiusChange(Number(e.target.value))}
+              className="w-full accent-primary disabled:opacity-40"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>10 km</span>
+              <span>200 km</span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={handleClear}
+            disabled={!radiusPin}
+          >
+            Clear pin
+          </Button>
+        </div>
+      </div>
+
+      <div className="mt-6 flex-1 overflow-y-auto pr-1">
+        {radiusPin ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-3">
+              <span className="text-sm text-muted-foreground">
+                Hospitals in radius
+              </span>
+              <span className="text-sm font-semibold text-foreground">
+                {mockRadiusResult.total}
+              </span>
+            </div>
+            <StatsPanel title="Custom Region" stats={mockRadiusStats} />
+          </div>
+        ) : (
+          <div className="rounded-lg border border-dashed bg-background px-4 py-5">
+            <p className="text-sm leading-6 text-muted-foreground">
+              Click anywhere on the map to place a pin.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

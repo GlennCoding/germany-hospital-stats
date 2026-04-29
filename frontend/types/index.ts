@@ -36,6 +36,7 @@ export interface FilterState {
   setSelectedOPS: (code: string | null) => void;
   enableComparison: (region: CompareRegion) => void;
   disableComparison: () => void;
+  clearPin: () => void;
   resetFilters: () => void;
 }
 

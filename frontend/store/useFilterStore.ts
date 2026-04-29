@@ -36,5 +36,6 @@ export const useFilterStore = create<FilterState>((set) => ({
     set({ comparisonEnabled: true, compareRegion }),
   disableComparison: () =>
     set({ comparisonEnabled: false, compareRegion: null }),
+  clearPin: () => set({ radiusPin: null }),
   resetFilters: () => set({ ...initialState }),
 }));
