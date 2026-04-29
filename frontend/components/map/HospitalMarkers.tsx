@@ -1,7 +1,6 @@
 "use client";
 
 import { Marker } from "react-map-gl/mapbox";
-import { cn } from "@/lib/utils";
 import { mockHospitals } from "@/lib/mockData";
 import { useFilterStore } from "@/store/useFilterStore";
 
