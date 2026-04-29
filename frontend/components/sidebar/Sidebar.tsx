@@ -76,12 +76,17 @@ export function Sidebar() {
   );
   const setRegionMode = useFilterStore((state) => state.setRegionMode);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
+  const clearPin = useFilterStore((state) => state.clearPin);
 
   function handleSelect(item: NavItem) {
     setActiveSidebarPanel(item.panel);
 
     if (item.panel !== "bundesland") {
       selectBundesland(null);
+    }
+
+    if (item.panel !== "customRegion") {
+      clearPin();
     }
 
     if (item.regionMode) {
