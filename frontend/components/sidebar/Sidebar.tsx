@@ -110,7 +110,7 @@ export function Sidebar() {
       </div>
 
       <nav className="border-b px-4 py-4">
-        <div className="[@media(min-height:900px)]:hidden">
+        <div className="[@media(min-height:1600px)]:hidden">
           <Select
             value={activeSidebarPanel}
             onValueChange={(panel) => {
@@ -135,7 +135,7 @@ export function Sidebar() {
             </SelectContent>
           </Select>
         </div>
-        <ul className="space-y-2 [@media(max-height:900px)]:hidden">
+        <ul className="space-y-2 [@media(max-height:1600px)]:hidden">
           {navItems.map((item) => {
             const isActive = item.panel === activeSidebarPanel;
 
