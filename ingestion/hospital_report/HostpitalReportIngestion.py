@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from shared.models import *
+from shared.models.ingestion_error_model import IngestionError as IngestionErrorModel
 from ingestion.hospital_report.utils.generate_file_hash import generate_file_hash
 from datetime import datetime, timezone
 from ingestion.hospital_report.types.dto import *
@@ -321,7 +322,7 @@ class HostpitalReportIngestion:
     # helper method for creating log error table entries
     def _log_error(self, ingestion_log_id: int, error_message: str) -> None:
         try:
-            error = IngestionError(
+            error = IngestionErrorModel(
                 ingestion_log_id=ingestion_log_id,
                 error_message=error_message,
             )
@@ -412,7 +413,7 @@ class HostpitalReportIngestion:
 
 
 def main() -> None:
-    json_files = sorted(JSON_DIR.glob("*-2024-xml.json"))
+    json_files = sorted(JSON_DIR.glob("*-2008-xml.json"))
 
 
     if not json_files:
@@ -421,7 +422,7 @@ def main() -> None:
 
     print(f"Found {len(json_files)} JSON files")
 
-    for json_path in json_files[:5]:
+    for json_path in json_files[:50]:
         print(f"\nProcessing: {json_path.name}")
         db = get_sync_db()
         try:
