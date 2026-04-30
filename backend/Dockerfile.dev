@@ -1,29 +1,18 @@
 FROM python:3.13-slim
 
+# Install uv from its official image (no apt, no curl, no flaky mirrors)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
 WORKDIR /app
 
-# install curl
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
-
-# install uv
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
-    && ln -s /root/.local/bin/uv /usr/local/bin/uv
-
-# route for venv
-ENV UV_PROJECT_ENVIRONMENT=/opt/venv
-ENV PATH="/opt/venv/bin:${PATH}"
-
-# Copy dependencies
+# Install dependencies (cached layer — only re-runs when lock changes)
 COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project
 
-RUN uv sync --frozen 
-
-COPY . . 
+# Install project source
+COPY . .
+RUN uv sync --frozen
 
 EXPOSE 8000
 
-# route to root venv and start backend.main file, which is our application startpoin
 CMD ["/app/.venv/bin/uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
-
-

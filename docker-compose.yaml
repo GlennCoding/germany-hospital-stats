@@ -7,9 +7,11 @@ services:
       - "8000:8000"
     volumes:
       - .:/app # take all changes from lokal folder and map changes to running docker container
+      - /app/.venv
     env_file:
       - .env
-    command: python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+    command: /app/.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+
   database:
     image: postgis/postgis:18-3.6
     platform: linux/amd64
