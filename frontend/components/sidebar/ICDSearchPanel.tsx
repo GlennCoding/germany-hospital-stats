@@ -69,8 +69,7 @@ export function ICDSearchPanel() {
   const trimmed = query.trim();
   const isDebouncing = trimmed.length >= 2 && trimmed !== debouncedQuery;
   const showLoading = showDropdown && (search.isFetching || isDebouncing);
-  const showSuggestions =
-    showDropdown && !showLoading && suggestions.length > 0;
+  const showSuggestions = showDropdown && !showLoading && suggestions.length > 0;
   const showNoResults =
     showDropdown &&
     !showLoading &&
@@ -112,8 +111,8 @@ export function ICDSearchPanel() {
 
         {showSuggestions && (
           <ul className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
-            {suggestions.map((d) => (
-              <li key={d.icd_code}>
+            {suggestions.map((d, i) => (
+              <li key={i}>
                 <button
                   type="button"
                   onMouseDown={() => handleSelect(d.icd_code)}
