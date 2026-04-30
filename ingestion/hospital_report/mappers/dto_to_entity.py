@@ -60,7 +60,10 @@ def _extract_hospital_stats(q) -> dict:
         and fallzahlen.Ambulante_Fallzahlen
         and fallzahlen.Ambulante_Fallzahlen.Ambulante_Fallzahl
     ):
-        outpatient_cases = int(fallzahlen.Ambulante_Fallzahlen.Ambulante_Fallzahl.Fallzahl or 0)
+        outpatient_cases = sum(
+            int(item.Fallzahl or 0)
+            for item in fallzahlen.Ambulante_Fallzahlen.Ambulante_Fallzahl
+        )
     else:
         outpatient_cases = 0
 
