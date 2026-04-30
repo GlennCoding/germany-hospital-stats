@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -6,21 +8,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { StatsPanel } from "@/components/panels/StatsPanel";
-import {
-  bundeslandNames,
-  isBundeslandName,
-  statisticsByBundesland,
-} from "@/lib/mockData";
+import { QueryError } from "@/components/ui/query-error";
+import { StatsPanel, StatsPanelSkeleton } from "@/components/panels/StatsPanel";
+import { bundeslandNames } from "@/lib/bundeslaender";
+import { useStatistics } from "@/hooks/useStatistics";
 import { useFilterStore } from "@/store/useFilterStore";
 
 export function BundeslandPanel() {
   const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
-  const selectedStats =
-    selectedBundesland && isBundeslandName(selectedBundesland)
-      ? statisticsByBundesland[selectedBundesland]
-      : null;
+  const stats = useStatistics();
 
   return (
     <div className="flex h-full flex-col">
@@ -62,16 +59,24 @@ export function BundeslandPanel() {
       </div>
 
       <div className="mt-6 flex-1 pr-1">
-        {selectedBundesland && selectedStats ? (
-          <StatsPanel title={selectedBundesland} stats={selectedStats} />
-        ) : (
+        {!selectedBundesland ? (
           <div className="rounded-lg border border-dashed bg-background px-4 py-5">
             <p className="text-sm leading-6 text-muted-foreground">
               Click a Bundesland or select from dropdown.
             </p>
           </div>
-        )}
+        ) : stats.isPending ? (
+          <StatsPanelSkeleton />
+        ) : stats.isError ? (
+          <QueryError
+            message={stats.error.message}
+            onRetry={() => stats.refetch()}
+          />
+        ) : stats.data ? (
+          <StatsPanel title={selectedBundesland} stats={stats.data} />
+        ) : null}
       </div>
     </div>
   );
 }
+

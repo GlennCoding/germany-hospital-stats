@@ -1,38 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { mockBundeslaenderStats, mockDiagnosisSearch } from "@/lib/mockData";
+import { Skeleton } from "@/components/ui/skeleton";
+import { QueryError } from "@/components/ui/query-error";
+import { useDiagnosisSearch } from "@/hooks/useDiagnosisSearch";
+import { useBundeslaenderStats } from "@/hooks/useBundeslaenderStats";
 import { useFilterStore } from "@/store/useFilterStore";
+
+const DEBOUNCE_MS = 250;
 
 export function ICDSearchPanel() {
   const selectedICD = useFilterStore((state) => state.selectedICD);
   const setSelectedICD = useFilterStore((state) => state.setSelectedICD);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const suggestions =
-    query.length >= 2
-      ? mockDiagnosisSearch.filter(
-          (d) =>
-            d.icd_code.toLowerCase().includes(query.toLowerCase()) ||
-            d.term.toLowerCase().includes(query.toLowerCase()),
-        )
-      : [];
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQuery(query.trim()), DEBOUNCE_MS);
+    return () => window.clearTimeout(t);
+  }, [query]);
 
-  const selectedEntry = selectedICD
-    ? mockDiagnosisSearch.find((d) => d.icd_code === selectedICD)
-    : null;
+  const search = useDiagnosisSearch(debouncedQuery);
+  const bundeslaender = useBundeslaenderStats();
 
-  const fallzahlen = selectedICD
-    ? mockBundeslaenderStats
-        .map((b) => ({
-          bundesland: b.bundesland,
-          cases: b.top_diagnoses[0]?.total_cases ?? 0,
-        }))
-        .sort((a, b) => b.cases - a.cases)
-    : null;
+  const suggestions = useMemo(() => search.data ?? [], [search.data]);
+
+  const selectedEntry = useMemo(() => {
+    if (!selectedICD) return null;
+    return suggestions.find((d) => d.icd_code === selectedICD) ?? null;
+  }, [selectedICD, suggestions]);
+
+  const fallzahlen = useMemo(() => {
+    if (!selectedICD || !bundeslaender.data) return null;
+    return bundeslaender.data
+      .map((b) => ({
+        bundesland: b.bundesland,
+        cases: b.top_diagnoses[0]?.total_cases ?? 0,
+      }))
+      .sort((a, b) => b.cases - a.cases);
+  }, [selectedICD, bundeslaender.data]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -47,13 +56,27 @@ export function ICDSearchPanel() {
   function handleSelect(icdCode: string) {
     setSelectedICD(icdCode);
     setQuery("");
+    setDebouncedQuery("");
     setShowDropdown(false);
   }
 
   function handleClear() {
     setSelectedICD(null);
     setQuery("");
+    setDebouncedQuery("");
   }
+
+  const trimmed = query.trim();
+  const isDebouncing = trimmed.length >= 2 && trimmed !== debouncedQuery;
+  const showLoading = showDropdown && (search.isFetching || isDebouncing);
+  const showSuggestions =
+    showDropdown && !showLoading && suggestions.length > 0;
+  const showNoResults =
+    showDropdown &&
+    !showLoading &&
+    debouncedQuery.length >= 2 &&
+    !search.isError &&
+    suggestions.length === 0;
 
   return (
     <div className="space-y-4">
@@ -73,11 +96,21 @@ export function ICDSearchPanel() {
             setQuery(e.target.value);
             setShowDropdown(true);
           }}
-          onFocus={() => query.length >= 2 && setShowDropdown(true)}
+          onFocus={() => trimmed.length >= 2 && setShowDropdown(true)}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />
 
-        {showDropdown && suggestions.length > 0 && (
+        {showLoading && (
+          <ul className="absolute z-10 mt-1 w-full space-y-1 rounded-md border bg-popover p-2 shadow-md">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <li key={i}>
+                <Skeleton className="h-7 w-full" />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {showSuggestions && (
           <ul className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
             {suggestions.map((d) => (
               <li key={d.icd_code}>
@@ -95,15 +128,30 @@ export function ICDSearchPanel() {
             ))}
           </ul>
         )}
+
+        {showNoResults && (
+          <div className="absolute z-10 mt-1 w-full rounded-md border bg-popover px-3 py-2 text-sm text-muted-foreground shadow-md">
+            Keine Treffer.
+          </div>
+        )}
       </div>
 
-      {selectedEntry && (
+      {search.isError && showDropdown && (
+        <QueryError
+          message={search.error.message}
+          onRetry={() => search.refetch()}
+        />
+      )}
+
+      {selectedICD && (
         <div className="flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
           <span className="text-sm">
             <span className="font-mono font-semibold text-primary">
-              {selectedEntry.icd_code}
+              {selectedICD}
             </span>
-            <span className="ml-2 text-foreground">{selectedEntry.term}</span>
+            {selectedEntry && (
+              <span className="ml-2 text-foreground">{selectedEntry.term}</span>
+            )}
           </span>
           <button
             type="button"
@@ -116,24 +164,39 @@ export function ICDSearchPanel() {
         </div>
       )}
 
-      {fallzahlen && (
+      {selectedICD && (
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Fallzahlen nach Bundesland
           </p>
-          <ul className="space-y-0.5">
-            {fallzahlen.map(({ bundesland, cases }) => (
-              <li
-                key={bundesland}
-                className="flex items-center justify-between rounded px-2 py-1 text-sm hover:bg-accent"
-              >
-                <span className="text-foreground">{bundesland}</span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {cases.toLocaleString("de-DE")}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {bundeslaender.isPending ? (
+            <ul className="space-y-1">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <li key={i}>
+                  <Skeleton className="h-7 w-full" />
+                </li>
+              ))}
+            </ul>
+          ) : bundeslaender.isError ? (
+            <QueryError
+              message={bundeslaender.error.message}
+              onRetry={() => bundeslaender.refetch()}
+            />
+          ) : (
+            <ul className="space-y-0.5">
+              {fallzahlen?.map(({ bundesland, cases }) => (
+                <li
+                  key={bundesland}
+                  className="flex items-center justify-between rounded px-2 py-1 text-sm hover:bg-accent"
+                >
+                  <span className="text-foreground">{bundesland}</span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {cases.toLocaleString("de-DE")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

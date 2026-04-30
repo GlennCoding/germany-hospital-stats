@@ -1,7 +1,7 @@
 "use client";
 
 import { Marker } from "react-map-gl/mapbox";
-import { mockHospitals } from "@/lib/mockData";
+import { useMapHospitals } from "@/hooks/useMapHospitals";
 import { useFilterStore } from "@/store/useFilterStore";
 
 export function HospitalMarkers() {
@@ -9,8 +9,11 @@ export function HospitalMarkers() {
   const setSelectedHospitalId = useFilterStore(
     (state) => state.setSelectedHospitalId,
   );
+  const { data } = useMapHospitals();
 
-  return mockHospitals.map((hospital) => {
+  if (!data) return null;
+
+  return data.map((hospital) => {
     const isSelected = hospital.hospital_id === selectedHospitalId;
     return (
       <Marker
@@ -24,20 +27,7 @@ export function HospitalMarkers() {
         anchor="bottom"
         color={isSelected ? "#eb4034" : "#34c0eb"}
         style={{ cursor: "pointer" }}
-      >
-        {/* The following div is deliberately commented */}
-        {/* <div
-          title={hospital.name}
-          className={cn(
-            "cursor-pointer rounded-full border-2 border-white shadow transition-all duration-150",
-            isSelected
-              ? "size-4 bg-orange-500"
-              : "size-2.5 bg-sky-600 hover:scale-125",
-          )}
-        >
-          📍
-        </div> */}
-      </Marker>
+      />
     );
   });
 }
