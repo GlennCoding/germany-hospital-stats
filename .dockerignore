@@ -1,25 +1,37 @@
-# --- big data (DON'T ship into docker build context) ---
+# --- big data (don't ship into build context) ---
 data_sets/
+frontend/                # if the api image doesn't need it
+er-model.svg
+build.log
+*.log
 
 # --- python cruft ---
 **/__pycache__/
-**/*.pyc
-**/*.pyo
-**/*.pyd
+**/*.py[cod]
 .venv/
 **/.venv/
-
-# --- tooling / vcs ---
-.git/
-.vscode/
-.idea/
-.DS_Store
-
-# --- test / docs artifacts (optional) ---
 **/.pytest_cache/
 **/.mypy_cache/
 **/.ruff_cache/
 
-# --- local env files (optional) ---
+# --- node (if any sneaks in) ---
+node_modules/
+.next/
+
+# --- vcs / editor / OS ---
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+**/.DS_Store
+
+# --- env files (loaded via compose env_file at runtime, not baked in) ---
 .env
 .env.*
+
+# --- docs / implementation notes (optional, depends if you want them in image) ---
+docs/
+implementation_plans/
+README.md
+ER-MODEL.md
