@@ -6,7 +6,7 @@ import Map, { type MapRef, type SourceProps } from "react-map-gl/mapbox";
 import { BundeslandLayer, choroplethColor } from "@/components/map/BundeslandLayer";
 import { HospitalMarkers } from "@/components/map/HospitalMarkers";
 import { RadiusCircle } from "@/components/map/RadiusCircle";
-import { mockBundeslaenderStats } from "@/lib/mockData";
+import { useBundeslaenderStats } from "@/hooks/useBundeslaenderStats";
 import { useFilterStore } from "@/store/useFilterStore";
 
 const GERMANY_VIEW_STATE = {
@@ -40,33 +40,38 @@ export function HospitalMap() {
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
 
+  const { data: bundeslaenderStats } = useBundeslaenderStats();
+
   const choroplethColorMap = useMemo(() => {
+    if (!bundeslaenderStats) return null;
     if (selectedICD) {
-      const total = mockBundeslaenderStats.reduce(
+      const total = bundeslaenderStats.reduce(
         (sum, b) => sum + (b.top_diagnoses[0]?.total_cases ?? 0),
         0,
       );
+      if (total === 0) return null;
       return Object.fromEntries(
-        mockBundeslaenderStats.map((b) => {
+        bundeslaenderStats.map((b) => {
           const share = (b.top_diagnoses[0]?.total_cases ?? 0) / total;
           return [b.bundesland, choroplethColor(share)];
         }),
       );
     }
     if (selectedOPS) {
-      const total = mockBundeslaenderStats.reduce(
+      const total = bundeslaenderStats.reduce(
         (sum, b) => sum + (b.top_procedures[0]?.total_cases ?? 0),
         0,
       );
+      if (total === 0) return null;
       return Object.fromEntries(
-        mockBundeslaenderStats.map((b) => {
+        bundeslaenderStats.map((b) => {
           const share = (b.top_procedures[0]?.total_cases ?? 0) / total;
           return [b.bundesland, choroplethColor(share)];
         }),
       );
     }
     return null;
-  }, [selectedICD, selectedOPS]);
+  }, [selectedICD, selectedOPS, bundeslaenderStats]);
 
   useEffect(() => {
     let isMounted = true;

@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { StatsPanel } from "@/components/panels/StatsPanel";
-import { mockRadiusResult, mockRadiusStats } from "@/lib/mockData";
+import { Skeleton } from "@/components/ui/skeleton";
+import { QueryError } from "@/components/ui/query-error";
+import { StatsPanel, StatsPanelSkeleton } from "@/components/panels/StatsPanel";
+import { useStatistics } from "@/hooks/useStatistics";
+import { useHospitalsInRadius } from "@/hooks/useHospitalsInRadius";
 import { useFilterStore } from "@/store/useFilterStore";
 
 export function CustomRegionPanel() {
   const radiusPin = useFilterStore((state) => state.radiusPin);
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const clearPin = useFilterStore((state) => state.clearPin);
+  const stats = useStatistics();
+  const radius = useHospitalsInRadius();
 
   // Hold the in-progress string only while the field is focused.
   // When not focused, fall back to the store value so map clicks / drags
@@ -146,11 +151,26 @@ export function CustomRegionPanel() {
               <span className="text-sm text-muted-foreground">
                 Hospitals in radius
               </span>
-              <span className="text-sm font-semibold text-foreground">
-                {mockRadiusResult.total}
-              </span>
+              {radius.isPending ? (
+                <Skeleton className="h-4 w-10" />
+              ) : radius.isError ? (
+                <span className="text-xs text-destructive">—</span>
+              ) : (
+                <span className="text-sm font-semibold text-foreground">
+                  {radius.data?.total.toLocaleString("de-DE") ?? "—"}
+                </span>
+              )}
             </div>
-            <StatsPanel title="Custom Region" stats={mockRadiusStats} />
+            {stats.isPending ? (
+              <StatsPanelSkeleton />
+            ) : stats.isError ? (
+              <QueryError
+                message={stats.error.message}
+                onRetry={() => stats.refetch()}
+              />
+            ) : stats.data ? (
+              <StatsPanel title="Custom Region" stats={stats.data} />
+            ) : null}
           </div>
         ) : (
           <div className="rounded-lg border border-dashed bg-background px-4 py-5">

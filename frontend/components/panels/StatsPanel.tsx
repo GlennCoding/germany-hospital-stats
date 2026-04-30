@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import type { StatsScopeDTO } from "@/types";
 
 interface StatsPanelProps {
@@ -82,6 +83,31 @@ export function StatsPanel({ title, stats }: StatsPanelProps) {
             ))}
           </ul>
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function StatsPanelSkeleton() {
+  return (
+    <section className="space-y-5 border-t pt-5">
+      <div className="space-y-1">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-5 w-40" />
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-lg border bg-background px-3 py-3">
+            <Skeleton className="h-3 w-12" />
+            <Skeleton className="mt-3 h-6 w-16" />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-32" />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full" />
+        ))}
       </div>
     </section>
   );

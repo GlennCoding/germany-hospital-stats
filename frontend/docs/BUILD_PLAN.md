@@ -507,7 +507,7 @@ In choropleth mode, hover increases fill opacity (0.7 → 0.9); the selected-Bun
 
 ---
 
-### Phase 7 — Individual Hospital Search Sidebar Section
+### Phase 7 — Individual Hospital Search Sidebar Section (Implemented ✅)
 
 **Goal:** A new sidebar section that lets users search for and select an individual hospital by name (independent of the map). Selecting a result drives the existing hospital detail flow.
 
@@ -536,54 +536,88 @@ In choropleth mode, hover increases fill opacity (0.7 → 0.9); the selected-Bun
 
 ---
 
-### Phase 8 — Replace Mocks with Real API
+### Phase 8 — Replace Mocks with Real API (Implemented ✅)
 
 **Goal:** All mock data replaced with real API calls via React Query.
 
-**Pre-requisite:** Register the diagnosis and procedure routers in `backend/routes.py`:
-```python
-from backend.modules.diagnosis.router import router as diagnosis_router
-from backend.modules.procedure.router import router as procedure_router
+**Repo layout note:** the frontend uses flat top-level dirs (`app/`, `components/`,
+`lib/`, `store/`, `types/`, `hooks/`) — not `src/`. New files in this phase
+follow that layout.
 
-router.include_router(diagnosis_router, prefix="/diagnoses", tags=["diagnoses"])
-router.include_router(procedure_router, prefix="/procedures", tags=["procedures"])
-```
+**Env:** add `NEXT_PUBLIC_API_URL=http://localhost:8000` to `.env.local`. The
+client falls back to that value when the var is unset.
 
 **Steps:**
 
-1. Create `lib/api.ts` with typed fetch functions for each endpoint:
-   - `fetchStatistics(params)` → `StatsScopeDTO` — calls `GET /statistics/`
-   - `fetchBundeslaenderStats(params)` → `BundeslandStatsDTO[]` — calls `GET /statistics/bundeslaender`
-   - `fetchMapHospitals(params)` → `HospitalMapDTO[]` — calls `GET /hospitals/`
-   - `fetchHospitalYear(hospital_id, year)` → `HospitalYearDTO` — calls `GET /hospitals/{id}/years/{year}`
-   - `fetchHospitalTrend(hospital_id)` → `TrendPointDTO[]` — calls `GET /hospitals/{id}/trend`
-   - `fetchHospitalsInRadius(params)` → `RadiusResultDTO` — calls `GET /hospitals/geo/radius`
-   - `searchDiagnoses(q)` → `DiagnosisSearchResultDTO[]` — calls `GET /diagnoses/search?q=`
-   - `searchProcedures(q)` → `ProcedureSearchResultDTO[]` — calls `GET /procedures/search?q=`
-   - `fetchAvailableYears()` → `number[]` — calls `GET /hospitals/years`
+1. **Backend pre-req — done in `backend/routes.py`:** register the diagnosis and
+   procedure routers (otherwise `/diagnoses/search` and `/procedures/search` 404):
+   ```python
+   from backend.modules.diagnosis.router import router as diagnosis_router
+   from backend.modules.procedure.router import router as procedure_router
 
-2. Note on query string arrays: FastAPI expects repeated params for lists, e.g. `?icd_codes=A09&icd_codes=B12`. Use `URLSearchParams.append()` in a loop — do not use `icd_codes[]=` or comma-separated values.
+   router.include_router(diagnosis_router, prefix="/diagnoses", tags=["diagnoses"])
+   router.include_router(procedure_router, prefix="/procedures", tags=["procedures"])
+   ```
 
-3. Create React Query hooks in `hooks/`:
-   - `useStatistics()` — reads `regionMode`, `selectedBundesland`, `radiusPin`, `selectedICD`, `selectedOPS`, `year` from store; builds params; calls `fetchStatistics`. Query key: `["statistics", { regionMode, selectedBundesland, radiusPin, selectedICD, selectedOPS, year }]`
-   - `useBundeslaenderStats()` — reads `selectedICD`, `selectedOPS`, `year`; calls `fetchBundeslaenderStats`. Used for choropleth.
-   - `useMapHospitals()` — reads `year`; calls `fetchMapHospitals`
-   - `useHospitalYear(hospital_id)` — also reads `year`; calls `fetchHospitalYear`
-   - `useHospitalsInRadius()` — reads `radiusPin`; calls `fetchHospitalsInRadius`
-   - `useDiagnosisSearch(q)` — enabled when `q.length >= 2`; calls `searchDiagnoses`
-   - `useProcedureSearch(q)` — enabled when `q.length >= 2`; calls `searchProcedures`
+2. Create `lib/api.ts` with a single `apiFetch<T>(path, params?)` helper that
+   reads `NEXT_PUBLIC_API_URL`, builds query strings with `URLSearchParams`,
+   and throws an `ApiError` (with `status` + `message`) on non-2xx. List
+   params (`icd_codes`, `ops_codes`) use repeated keys via `.append()` —
+   never `[]` or comma-joined. Typed wrappers:
+   - `fetchStatistics(params)` → `StatsScopeDTO` — `GET /statistics/`
+   - `fetchBundeslaenderStats(params)` → `BundeslandStatsDTO[]` — `GET /statistics/bundeslaender`
+   - `fetchMapHospitals(params)` → `HospitalMapDTO[]` — `GET /hospitals/`
+   - `searchHospitals(q, year?, limit?)` → `HospitalMapDTO[]` — `GET /hospitals/search`
+   - `fetchAvailableYears()` → `number[]` — `GET /hospitals/years`
+   - `fetchHospitalsInRadius(params)` → `RadiusResultDTO` — `GET /hospitals/geo/radius`
+   - `fetchHospitalYear(hospital_id, year)` → `HospitalYearDTO` — `GET /hospitals/{id}/years/{year}`
+   - `fetchHospitalTrend(hospital_id)` → `TrendPointDTO[]` — `GET /hospitals/{id}/trend`
+   - `searchDiagnoses(q, limit?)` → `DiagnosisSearchResultDTO[]` — `GET /diagnoses/search`
+   - `searchProcedures(q, limit?)` → `ProcedureSearchResultDTO[]` — `GET /procedures/search`
 
-4. Replace all mock data in StatsPanel, HospitalDetailPanel, ICDSearchPanel, OPSSearchPanel, HospitalMarkers, and CustomRegionPanel with these hooks.
+   Note: there is no `fetchHospital(id)` helper. The backend's
+   `GET /hospitals/{id}` returns a thin DTO (just `id` + `ik_number`); the
+   detail view always uses `/hospitals/{id}/years/{year}`.
 
-5. Add loading states: use skeleton loaders from shadcn/ui in every panel.
+3. React Query hooks in `hooks/` — each with `staleTime: 5 * 60 * 1000`:
+   - `useStatistics()` — reads `regionMode`, `selectedBundesland`, `radiusPin`,
+     `selectedICD`, `selectedOPS`, `year`. Bundesland mode without a selected
+     state, or custom-region mode without a pin, returns `undefined` data
+     (`enabled: false`) instead of falling back to national.
+   - `useBundeslaenderStats(limit=3)` — reads `selectedICD`, `selectedOPS`, `year`.
+   - `useMapHospitals()` — reads `year`.
+   - `useHospitalYear(hospital_id)` — also reads `year`; disabled when id is `null`.
+   - `useHospitalsInRadius()` — reads `radiusPin` + `year`; disabled when no pin.
+   - `useDiagnosisSearch(q)` / `useProcedureSearch(q)` — caller passes
+     already-debounced string; enabled when `q.length >= 2`.
+   - `useHospitalSearch(q)` — server-side hospital search powering
+     `HospitalSearchPanel` (replaces the Phase 7 client-side mock filter).
 
-6. Add error states: show a red error banner with retry button.
+4. Wire each panel/component to its hook with skeleton + error UI:
+   `StatsPanel` (gains an exported `StatsPanelSkeleton`),
+   `BundeslandPanel`, `CustomRegionPanel`, `HospitalDetailPanel`,
+   `ICDSearchPanel`, `OPSSearchPanel`, `HospitalSearchPanel`,
+   `HospitalMarkers`, `HospitalMap` (choropleth via `useBundeslaenderStats`).
+   A shared `components/ui/query-error.tsx` renders the red error banner
+   with a retry button that calls `query.refetch()`.
 
-7. For choropleth, `useBundeslaenderStats()` already returns all 16 Bundesländer in one call. Extract the ICD-specific count from `item.top_diagnoses[0].total_cases` (or `item.top_procedures[0].total_cases` for OPS), then compute each Bundesland's share against the sum of those values across all 16 items. Do not use `total_inpatient_cases` — that is the Bundesland's total load, not the filtered count.
+5. For choropleth, derive shares from `item.top_diagnoses[0].total_cases`
+   (ICD) or `item.top_procedures[0].total_cases` (OPS), divided by the sum
+   across all 16 items. Do not use `total_inpatient_cases` — that is the
+   Bundesland's total load, not the filtered count. If the sum is 0
+   (server returned no matches) the choropleth falls back to neutral.
 
-8. Set `staleTime: 5 * 60 * 1000` on all queries to avoid excessive refetching.
+6. Delete `lib/mockData.ts` once all references are gone. The static list of
+   16 Bundesland names lives in `lib/bundeslaender.ts`.
 
-**Verify:** Open the app, select Bayern — real data loads with a loading skeleton. Network tab shows `GET /statistics/?year=2023&bundesland=Bayern`. Error handling works when backend is down. ICD autocomplete hits `/diagnoses/search?q=`.
+**Verify:** Open the app with the backend running.
+- Bundesland mode → click Bayern. Network shows `GET /statistics/?year=2023&bundesland=Bayern`. Skeleton flashes, then real numbers render.
+- Custom Region → drop pin, move slider. `GET /statistics/?...&radius_km=…` and `GET /hospitals/geo/radius` both fire; hospital count badge updates.
+- ICD panel → `GET /diagnoses/search?q=…` autocompletes; selecting recolors the choropleth via `GET /statistics/bundeslaender?...&icd_codes=…`.
+- OPS panel → mirror against `/procedures/search`.
+- Marker click → `/hospitals/{id}/years/2023` populates the detail panel.
+- Hospital Search → server-side hits `/hospitals/search`, list renders, click flies map and opens detail.
+- Stop the backend → every panel shows a red error banner with retry.
 
 ---
 

@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { Building2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { QueryError } from "@/components/ui/query-error";
 import { cn } from "@/lib/utils";
-import { mockHospitals } from "@/lib/mockData";
+import { useHospitalSearch } from "@/hooks/useHospitalSearch";
+import { useHospitalYear } from "@/hooks/useHospitalYear";
 import { useFilterStore } from "@/store/useFilterStore";
 import type { HospitalMapDTO } from "@/types";
 
-const DEBOUNCE_MS = 200;
+const DEBOUNCE_MS = 250;
 
 function hospitalLocation(hospital: HospitalMapDTO) {
   return [hospital.town, hospital.state].filter(Boolean).join(", ");
@@ -45,25 +47,23 @@ export function HospitalSearchPanel() {
   const isDebouncing =
     trimmedQuery.length >= 2 && trimmedQuery !== debouncedQuery;
 
-  const results = useMemo(() => {
-    const normalizedQuery = debouncedQuery.toLowerCase();
+  const search = useHospitalSearch(debouncedQuery);
+  const results = search.data ?? [];
+  const isLoading = isDebouncing || search.isFetching;
 
-    if (normalizedQuery.length < 2) {
-      return [];
-    }
-
-    return mockHospitals.filter((hospital) => {
-      return (
-        hospital.name.toLowerCase().includes(normalizedQuery) ||
-        hospital.town.toLowerCase().includes(normalizedQuery)
-      );
-    });
-  }, [debouncedQuery]);
-
-  const selectedHospital = selectedHospitalId
-    ? mockHospitals.find(
-        (hospital) => hospital.hospital_id === selectedHospitalId,
-      )
+  const selectedHospitalQuery = useHospitalYear(selectedHospitalId);
+  const selectedHospital = selectedHospitalQuery.data
+    ? ({
+        hospital_year_id: selectedHospitalQuery.data.id,
+        hospital_id: selectedHospitalQuery.data.hospital_id,
+        ik_number: selectedHospitalQuery.data.ik_number,
+        name: selectedHospitalQuery.data.name,
+        year: selectedHospitalQuery.data.year,
+        latitude: selectedHospitalQuery.data.latitude,
+        longitude: selectedHospitalQuery.data.longitude,
+        town: selectedHospitalQuery.data.town,
+        state: selectedHospitalQuery.data.state,
+      } satisfies HospitalMapDTO)
     : null;
 
   function handleSelect(hospital: HospitalMapDTO) {
@@ -84,7 +84,7 @@ export function HospitalSearchPanel() {
       return;
     }
 
-    if (results.length === 0 || isDebouncing) {
+    if (results.length === 0 || isLoading) {
       return;
     }
 
@@ -108,7 +108,10 @@ export function HospitalSearchPanel() {
 
   const showInitialPrompt = trimmedQuery.length < 2;
   const showNoResults =
-    !isDebouncing && debouncedQuery.length >= 2 && results.length === 0;
+    !isLoading &&
+    !search.isError &&
+    debouncedQuery.length >= 2 &&
+    results.length === 0;
 
   return (
     <div className="flex h-full flex-col space-y-4">
@@ -168,13 +171,13 @@ export function HospitalSearchPanel() {
             <div className="flex items-start gap-3">
               <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <p className="text-sm leading-6 text-muted-foreground">
-                Type at least 2 characters to search the mock hospital list.
+                Type at least 2 characters to search hospitals.
               </p>
             </div>
           </div>
         )}
 
-        {isDebouncing && (
+        {!showInitialPrompt && isLoading && (
           <div className="space-y-2">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="rounded-lg border bg-background p-3">
@@ -185,6 +188,13 @@ export function HospitalSearchPanel() {
           </div>
         )}
 
+        {!showInitialPrompt && !isLoading && search.isError && (
+          <QueryError
+            message={search.error.message}
+            onRetry={() => search.refetch()}
+          />
+        )}
+
         {showNoResults && (
           <div className="rounded-lg border border-dashed bg-background px-4 py-5">
             <p className="text-sm leading-6 text-muted-foreground">
@@ -193,7 +203,7 @@ export function HospitalSearchPanel() {
           </div>
         )}
 
-        {!showInitialPrompt && !isDebouncing && results.length > 0 && (
+        {!showInitialPrompt && !isLoading && results.length > 0 && (
           <ul className="max-h-[calc(100dvh-28rem)] space-y-2 overflow-y-auto pr-1">
             {results.map((hospital, index) => {
               const isActive = index === activeIndex;
