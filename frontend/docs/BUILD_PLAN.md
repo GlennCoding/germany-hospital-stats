@@ -507,7 +507,7 @@ In choropleth mode, hover increases fill opacity (0.7 → 0.9); the selected-Bun
 
 ---
 
-### Phase 7 — Individual Hospital Search Sidebar Section
+### Phase 7 — Individual Hospital Search Sidebar Section (Implemented ✅)
 
 **Goal:** A new sidebar section that lets users search for and select an individual hospital by name (independent of the map). Selecting a result drives the existing hospital detail flow.
 
