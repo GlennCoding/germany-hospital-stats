@@ -6,7 +6,6 @@ import { QueryError } from "@/components/ui/query-error";
 import { StatsPanel, StatsPanelSkeleton } from "@/components/panels/StatsPanel";
 import { ComparisonPanel } from "@/components/panels/ComparisonPanel";
 import { useStatistics } from "@/hooks/useStatistics";
-import { useHospitalsInRadius } from "@/hooks/useHospitalsInRadius";
 import { useFilterStore } from "@/store/useFilterStore";
 
 export function CustomRegionPanel() {
@@ -28,6 +27,10 @@ export function CustomRegionPanel() {
   const [lonFocused, setLonFocused] = useState(false);
   const [latDraft, setLatDraft] = useState("");
   const [lonDraft, setLonDraft] = useState("");
+  const [compareLatFocused, setCompareLatFocused] = useState(false);
+  const [compareLonFocused, setCompareLonFocused] = useState(false);
+  const [compareLatDraft, setCompareLatDraft] = useState("");
+  const [compareLonDraft, setCompareLonDraft] = useState("");
 
   // Disable comparison if primary pin is cleared
   useEffect(() => {
@@ -45,6 +48,12 @@ export function CustomRegionPanel() {
 
   const displayLat = latFocused ? latDraft : (radiusPin?.lat.toFixed(4) ?? "");
   const displayLon = lonFocused ? lonDraft : (radiusPin?.lon.toFixed(4) ?? "");
+  const displayCompareLat = compareLatFocused
+    ? compareLatDraft
+    : (compareRegion?.lat.toFixed(4) ?? "");
+  const displayCompareLon = compareLonFocused
+    ? compareLonDraft
+    : (compareRegion?.lon.toFixed(4) ?? "");
 
   function handleLatChange(value: string) {
     setLatDraft(value);
@@ -71,10 +80,35 @@ export function CustomRegionPanel() {
   }
 
   function handleClear() {
-    clearPin();
-    setLatDraft("");
-    setLonDraft("");
-    disableComparison();
+    if (compareRegion) {
+      pinRadius(compareRegion.lat, compareRegion.lon, compareRegion.radius_km);
+      setCompareLatDraft("");
+      setCompareLonDraft("");
+      disableComparison();
+    } else {
+      clearPin();
+      setLatDraft("");
+      setLonDraft("");
+      disableComparison();
+    }
+  }
+
+  function handleComparisonLatChange(value: string) {
+    setCompareLatDraft(value);
+    const lat = parseFloat(value);
+    const lon = compareRegion?.lon ?? parseFloat(displayCompareLon);
+    if (compareRegion && isFinite(lat) && isFinite(lon)) {
+      setCompareRegion({ ...compareRegion, lat, lon });
+    }
+  }
+
+  function handleComparisonLonChange(value: string) {
+    setCompareLonDraft(value);
+    const lat = compareRegion?.lat ?? parseFloat(displayCompareLat);
+    const lon = parseFloat(value);
+    if (compareRegion && isFinite(lat) && isFinite(lon)) {
+      setCompareRegion({ ...compareRegion, lat, lon });
+    }
   }
 
   function handleComparisonRadiusChange(value: number) {
@@ -168,23 +202,68 @@ export function CustomRegionPanel() {
             Clear pin
           </Button>
 
-          {radiusPin && (
+          {radiusPin && !compareRegion && (
             <Button
               type="button"
-              variant={comparisonEnabled && !compareRegion ? "default" : "outline"}
+              variant="outline"
               className="w-full"
               onClick={() => enableComparison()}
               disabled={comparisonEnabled && !compareRegion}
             >
-              {comparisonEnabled && !compareRegion
-                ? "Pick on map"
-                : "Compare region"}
+              Compare region
             </Button>
+          )}
+
+          {comparisonEnabled && !compareRegion && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-sm text-blue-900">
+              Click the map to place a comparison region
+            </div>
+          )}
+
+          {compareRegion && (
+            <div className="grid grid-cols-2 gap-2 border-t pt-5 mt-5">
+              <div className="space-y-1">
+                <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  Latitude
+                </label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  placeholder="e.g. 48.1351"
+                  value={displayCompareLat}
+                  onFocus={() => {
+                    setCompareLatFocused(true);
+                    setCompareLatDraft(displayCompareLat);
+                  }}
+                  onBlur={() => setCompareLatFocused(false)}
+                  onChange={(e) => handleComparisonLatChange(e.target.value)}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  Longitude
+                </label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  placeholder="e.g. 11.5820"
+                  value={displayCompareLon}
+                  onFocus={() => {
+                    setCompareLonFocused(true);
+                    setCompareLonDraft(displayCompareLon);
+                  }}
+                  onBlur={() => setCompareLonFocused(false)}
+                  onChange={(e) => handleComparisonLonChange(e.target.value)}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+            </div>
           )}
 
           {compareRegion && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
+              <div className="flex items-center justify-between">
                 <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   Comparison Radius
                 </label>
@@ -210,15 +289,21 @@ export function CustomRegionPanel() {
             </div>
           )}
         </div>
+
+        {compareRegion && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={disableComparison}
+            disabled={!radiusPin}
+          >
+            Clear Pin
+          </Button>
+        )}
       </div>
 
       <div className="mt-6 flex-1 pr-1">
-        {comparisonEnabled && !compareRegion && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-sm text-blue-900">
-            Click the map to place a comparison region
-          </div>
-        )}
-
         {radiusPin ? (
           <div className="space-y-4">
             {comparisonEnabled ? (

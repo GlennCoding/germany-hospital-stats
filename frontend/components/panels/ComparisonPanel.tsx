@@ -105,46 +105,6 @@ function ComparisonTable({
     },
   ];
 
-  // Merge top diagnoses and procedures
-  const allDiagnosisCodes = new Set([
-    ...primaryData.top_diagnoses.map((d) => d.icd_code),
-    ...(comparisonData?.top_diagnoses.map((d) => d.icd_code) ?? []),
-  ]);
-
-  const allProcedureCodes = new Set([
-    ...primaryData.top_procedures.map((p) => p.ops_code),
-    ...(comparisonData?.top_procedures.map((p) => p.ops_code) ?? []),
-  ]);
-
-  const mergedDiagnoses = Array.from(allDiagnosisCodes).map((code) => {
-    const primaryDiag = primaryData.top_diagnoses.find((d) => d.icd_code === code);
-    const comparisonDiag = comparisonData?.top_diagnoses.find(
-      (d) => d.icd_code === code,
-    );
-    const term = primaryDiag?.term ?? comparisonDiag?.term;
-
-    return {
-      code,
-      term,
-      primary: primaryDiag?.total_cases ?? 0,
-      comparison: comparisonDiag?.total_cases ?? 0,
-    };
-  });
-
-  const mergedProcedures = Array.from(allProcedureCodes).map((code) => {
-    const primaryProc = primaryData.top_procedures.find((p) => p.ops_code === code);
-    const comparisonProc = comparisonData?.top_procedures.find(
-      (p) => p.ops_code === code,
-    );
-    const term = primaryProc?.term ?? comparisonProc?.term;
-
-    return {
-      code,
-      term,
-      primary: primaryProc?.total_cases ?? 0,
-      comparison: comparisonProc?.total_cases ?? 0,
-    };
-  });
 
   return (
     <div className="min-w-full space-y-4">
@@ -162,7 +122,12 @@ function ComparisonTable({
           {metrics.map((metric) => (
             <tr key={metric.label} className="border-b">
               <td className="py-3 pr-3 text-muted-foreground">{metric.label}</td>
-              <td className="py-3 px-3 text-right font-medium text-foreground">
+              <td
+                className={`py-3 px-3 text-right font-medium ${getHighlightClass(
+                  metric.comparison,
+                  metric.primary
+                )}`}
+              >
                 {metric.primary?.toLocaleString("de-DE") ?? "—"}
               </td>
               <td
@@ -189,72 +154,130 @@ function ComparisonTable({
 
       <div className="pt-2">
         <h4 className="mb-3 text-sm font-semibold text-foreground">Top Diagnoses</h4>
-        <table className="w-full border-collapse text-sm">
-          <tbody>
-            {mergedDiagnoses.map((item) => (
-              <tr key={item.code} className="border-b">
-                <td
-                  className="py-2 pr-3 font-medium text-foreground cursor-help"
-                  title={item.term || "No term available"}
-                >
-                  {item.code}
-                </td>
-                <td className="py-2 px-3 text-right text-muted-foreground">
-                  {item.primary.toLocaleString("de-DE")}
-                </td>
-                <td
-                  className={`py-2 px-3 text-right ${getHighlightClass(
-                    item.primary,
-                    item.comparison,
-                  )}`}
-                >
-                  {isLoading ? (
-                    <Skeleton className="h-4 w-12 ml-auto" />
-                  ) : (
-                    item.comparison.toLocaleString("de-DE")
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="space-y-3">
+          <div>
+            <div className="mb-2 text-xs font-medium text-foreground">🔴 Region A</div>
+            <table className="w-full border-collapse text-sm">
+              <tbody>
+                {primaryData.top_diagnoses.map((item) => (
+                  <tr key={item.icd_code} className="border-b">
+                    <td className="py-2 pr-3">
+                      <div className="font-medium text-foreground">
+                        {item.icd_code}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {item.term || "—"}
+                      </div>
+                    </td>
+                    <td className="py-2 px-3 text-right text-foreground">
+                      {item.total_cases.toLocaleString("de-DE")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {comparisonData && (
+            <div>
+              <div className="mb-2 text-xs font-medium text-foreground">
+                🟣 Region B
+              </div>
+              <table className="w-full border-collapse text-sm">
+                <tbody>
+                  {comparisonData.top_diagnoses.map((item) => (
+                    <tr key={item.icd_code} className="border-b">
+                      <td className="py-2 pr-3">
+                        <div className="font-medium text-foreground">
+                          {item.icd_code}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {item.term || "—"}
+                        </div>
+                      </td>
+                      <td
+                        className={`py-2 px-3 text-right ${
+                          isLoading ? "text-muted-foreground" : "text-foreground"
+                        }`}
+                      >
+                        {isLoading ? (
+                          <Skeleton className="h-4 w-12 ml-auto" />
+                        ) : (
+                          item.total_cases.toLocaleString("de-DE")
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="pt-2">
         <h4 className="mb-3 text-sm font-semibold text-foreground">
           Top Procedures
         </h4>
-        <table className="w-full border-collapse text-sm">
-          <tbody>
-            {mergedProcedures.map((item) => (
-              <tr key={item.code} className="border-b">
-                <td
-                  className="py-2 pr-3 font-medium text-foreground cursor-help"
-                  title={item.term || "No term available"}
-                >
-                  {item.code}
-                </td>
-                <td className="py-2 px-3 text-right text-muted-foreground">
-                  {item.primary.toLocaleString("de-DE")}
-                </td>
-                <td
-                  className={`py-2 px-3 text-right ${getHighlightClass(
-                    item.primary,
-                    item.comparison,
-                  )}`}
-                >
-                  {isLoading ? (
-                    <Skeleton className="h-4 w-12 ml-auto" />
-                  ) : isError ? (
-                    <span className="text-xs text-destructive">Error</span>
-                  ) : (
-                    item.comparison.toLocaleString("de-DE")
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="space-y-3">
+          <div>
+            <div className="mb-2 text-xs font-medium text-foreground">🔴 Region A</div>
+            <table className="w-full border-collapse text-sm">
+              <tbody>
+                {primaryData.top_procedures.map((item) => (
+                  <tr key={item.ops_code} className="border-b">
+                    <td className="py-2 pr-3">
+                      <div className="font-medium text-foreground">
+                        {item.ops_code}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {item.term || "—"}
+                      </div>
+                    </td>
+                    <td className="py-2 px-3 text-right text-foreground">
+                      {item.total_cases.toLocaleString("de-DE")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {comparisonData && (
+            <div>
+              <div className="mb-2 text-xs font-medium text-foreground">
+                🟣 Region B
+              </div>
+              <table className="w-full border-collapse text-sm">
+                <tbody>
+                  {comparisonData.top_procedures.map((item) => (
+                    <tr key={item.ops_code} className="border-b">
+                      <td className="py-2 pr-3">
+                        <div className="font-medium text-foreground">
+                          {item.ops_code}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {item.term || "—"}
+                        </div>
+                      </td>
+                      <td
+                        className={`py-2 px-3 text-right ${
+                          isLoading ? "text-muted-foreground" : "text-foreground"
+                        }`}
+                      >
+                        {isLoading ? (
+                          <Skeleton className="h-4 w-12 ml-auto" />
+                        ) : (
+                          item.total_cases.toLocaleString("de-DE")
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
