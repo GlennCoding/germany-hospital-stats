@@ -335,6 +335,10 @@ interface DepartmentYearDTO {
 
 ---
 
+IMPORTANT: ops_codes and icd_codes are NOT unique
+
+---
+
 ## Build Phases
 
 **Important: Complete each phase fully before moving to the next. Each phase must end with something visually working and testable.**
@@ -621,23 +625,115 @@ client falls back to that value when the var is unset.
 
 ---
 
-### Phase 9 — Comparison Mode
+### Phase 9 — Comparison Mode (Custom Region Only)
 
-**Goal:** Compare two regions side by side.
+**Goal:** Compare two custom radius regions side by side in a unified table within the sidebar.
 
-**Steps:**
+**Scope:** This feature only works in `regionMode: "customRegion"`. ICD/OPS choropleth does not apply. Hospital clicking remains functional throughout.
 
-1. Add a "Compare" button in the StatsPanel that appears when a primary region is selected
-2. Clicking it sets `store.comparisonEnabled = true` and prompts the user to select a second region
-3. The second region can be a Bundesland (dropdown) or a custom radius (click map for second pin)
-4. Store the comparison region in `store.compareRegion`
-5. Create `ComparisonPanel.tsx`: fetches `StatsScopeDTO` for both regions in parallel using two separate React Query calls (one per scope). Each call hits `GET /statistics/` with the appropriate scope params.
-6. Renders two stat cards side by side. Fields to compare: `hospital_count`, `total_beds`, `total_inpatient_cases`, `avg_beds`, `avg_inpatient_cases`, `top_diagnoses`, `top_procedures`.
-7. Highlight differences: if one region has a higher `total_inpatient_cases` or `total_beds`, subtly color the higher value green.
-8. Add a "Cancel comparison" button to exit comparison mode
-9. On the map, visually distinguish the two regions (e.g., primary = blue highlight, comparison = orange highlight)
+---
 
-**Verify:** Select Bayern, click "Compare", select Berlin. Two stat cards appear side by side showing beds, cases, top diagnoses for each. Map shows both regions highlighted in different colors.
+#### Step 9a — Store & UI Entry Point
+
+1. **Update the Zustand store.** Simplify `compareRegion` to only support custom radius:
+   ```typescript
+   compareRegion: { lat: number; lon: number; radius_km: number } | null;
+   ```
+   Remove the `{ mode: "bundesland"; value: string }` union variant — it's no longer needed. Keep `comparisonEnabled: boolean`, `enableComparison()`, and `disableComparison()`.
+
+2. **Add a "Compare region" button in `CustomRegionPanel.tsx`.** It should only appear when a primary `radiusPin` is already set.
+
+3. **Clicking the button** sets `store.comparisonEnabled = true` and `store.compareRegion = null`. The button text changes to **"Pick on map"** with a pulsing or highlighted style to indicate the app is waiting for a map click.
+
+4. **While in pick mode** (`comparisonEnabled === true && compareRegion === null`), the next map click in `HospitalMap.tsx` should set `store.compareRegion` (with the clicked coordinates and default `radius_km: 50`) instead of moving the primary pin.
+
+---
+
+#### Step 9b — Second Region on the Map
+
+1. **Render a second `RadiusCircle`** when `compareRegion` is set. Use a **purple** semi-transparent fill (e.g., `rgba(128, 0, 128, 0.15)` fill, `#800080` border) to distinguish it from the primary circle (red).
+
+2. **Render a second `Marker`** at the comparison pin location. Use a **purple** marker. This marker should be **draggable** — on drag end, update `store.compareRegion` coordinates and the circle redraws.
+
+3. **Add a radius slider for the comparison region** in `CustomRegionPanel.tsx`, below the primary region's slider. Label it clearly (e.g., "Comparison radius"). Changing it updates `store.compareRegion.radius_km`.
+
+4. The primary pin (red) and its slider continue to work independently.
+
+---
+
+#### Step 9c — Comparison Table in Sidebar
+
+1. **Fetch stats for the comparison region only.** Create a second `useStatistics()` call (or a dedicated `useComparisonStatistics()` hook) that reads from `store.compareRegion` and calls `GET /statistics/?year=...&lat=...&lon=...&radius_km=...`. The primary region's stats are already fetched by the existing `useStatistics()` hook — **reuse that data, do not re-fetch**.
+
+2. **Create `ComparisonPanel.tsx`** and render it **inside the sidebar, replacing the `StatsPanel` content** when comparison is active. When comparison is cancelled, `StatsPanel` returns to its normal single-region view.
+
+3. **Layout — unified 3-column table** that fits within the ~380px sidebar:
+
+   ```
+   ┌──────────────────────────────────────┐
+   │  Region A (red) vs Region B (purple) │
+   ├──────────────┬────────┬──────────────┤
+   │ Metric       │ Reg. A │    Reg. B    │
+   ├──────────────┼────────┼──────────────┤
+   │ Hospitals    │   42   │      28      │
+   │ Total Beds   │ 5,200↑ │    3,100    │
+   │ Avg Beds     │  124   │     111      │
+   │ Inpatient    │ 89,000 │   92,400↑    │
+   │ Avg Inpat.   │ 2,119  │    3,300↑    │
+   │ Outpatient   │ 12,300↑│    8,700     │
+   ├──────────────┴────────┴──────────────┤
+   │ Top Diagnoses                        │
+   │ A09  │ 1,240  │    820               │
+   │ B12  │   910  │  1,130↑              │
+   │ K35  │   700  │      0               │
+   ├───────────────────────────────────────┤
+   │ Top Procedures                       │
+   │ 5-470 │  430  │    510↑              │
+   │ 5-511 │  290  │    180               │
+   └───────────────────────────────────────┘
+   ```
+
+4. **Highlight the higher value** in each numeric row with a subtle green text color (e.g., `text-green-600`). If values are equal, no highlight.
+
+5. **Top diagnoses / procedures merging:** Collect all unique ICD/OPS codes from both regions' `top_diagnoses` and `top_procedures` arrays. For each code, show the `total_cases` from both regions. If a code only appears in one region, show `0` for the other.
+
+6. **Column headers** should show a colored dot (🔴 / 🟣) or small color swatch matching the map circle colors so the user knows which column maps to which circle.
+
+---
+
+#### Step 9d — Cancel & Cleanup
+
+1. **Add a "Cancel comparison" button** at the top of `ComparisonPanel.tsx`. Clicking it calls `store.disableComparison()` which sets `comparisonEnabled = false` and `compareRegion = null`.
+
+2. **When comparison is cancelled:** remove the purple circle and marker from the map, hide the comparison slider, and restore `StatsPanel` to its normal single-region view.
+
+3. **If the user clears the primary pin** (via the existing "Clear pin" button), also cancel comparison automatically — a comparison without a primary region makes no sense.
+
+4. **If the user switches `regionMode`** away from `customRegion`, cancel comparison automatically.
+
+---
+
+#### Step 9e — Loading & Error States
+
+1. **While the comparison region stats are loading**, show a skeleton loader in the Region B column of the comparison table. The Region A column should already have data (reused from the existing fetch).
+
+2. **If the comparison fetch fails**, show an inline error message in the Region B column with a "Retry" button. Do not collapse the entire comparison table.
+
+3. **While in "Pick on map" mode** (waiting for the user to click), show a subtle info banner in the sidebar: *"Click the map to place a comparison region"*.
+
+---
+
+#### Interaction Rules
+
+- **Hospital clicking:** Still works. Clicking a hospital marker opens `HospitalDetailPanel` as usual, regardless of comparison state.
+- **ICD/OPS:** Not applicable — comparison only works in `customRegion` mode, which is a different `activeSidebarPanel` than ICD/OPS.
+- **Changing primary region:** If the user drags the primary pin or adjusts its radius while comparison is active, the primary stats update and the comparison table reflects the new Region A values. Comparison stays active.
+- **Year change:** Both regions re-fetch with the new year.
+
+---
+
+**Verify:** Place a pin near Munich (radius 50km). Click "Compare region", click near Hamburg. Two circles appear (red + purple). The sidebar shows a comparison table with hospitals, beds, and cases for both regions. The higher value in each row is green. Drag the purple pin to Berlin — stats update. Click "Cancel comparison" — purple circle disappears, normal StatsPanel returns.
+
 
 ---
 

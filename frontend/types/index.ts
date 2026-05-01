@@ -19,9 +19,7 @@ export interface MapFlyToTarget {
   nonce: number;
 }
 
-export type CompareRegion =
-  | { mode: "bundesland"; value: string }
-  | { mode: "customRegion"; value: RadiusPin };
+export type CompareRegion = RadiusPin;
 
 export interface FilterState {
   year: number;
@@ -44,7 +42,8 @@ export interface FilterState {
   setSelectedICD: (code: string | null) => void;
   setSelectedOPS: (code: string | null) => void;
   requestMapFlyToHospital: (hospital: HospitalMapDTO) => void;
-  enableComparison: (region: CompareRegion) => void;
+  enableComparison: () => void;
+  setCompareRegion: (region: RadiusPin) => void;
   disableComparison: () => void;
   clearPin: () => void;
   resetFilters: () => void;

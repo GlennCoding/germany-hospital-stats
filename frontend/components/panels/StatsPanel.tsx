@@ -47,13 +47,15 @@ export function StatsPanel({ title, stats }: StatsPanelProps) {
         <div>
           <h4 className="text-sm font-semibold text-foreground">Top diagnoses</h4>
           <ul className="mt-2 space-y-2">
-            {stats.top_diagnoses.slice(0, 3).map((item) => (
+            {stats.top_diagnoses.slice(0, 3).map((item, i) => (
               <li
-                key={item.icd_code}
+                key={i}
                 className="flex items-start justify-between gap-4 rounded-lg border bg-background px-3 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">{item.icd_code}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {item.icd_code}
+                  </p>
                   <p className="text-sm text-muted-foreground">{item.term ?? "—"}</p>
                 </div>
                 <p className="shrink-0 text-sm font-semibold text-foreground">
@@ -67,13 +69,15 @@ export function StatsPanel({ title, stats }: StatsPanelProps) {
         <div>
           <h4 className="text-sm font-semibold text-foreground">Top procedures</h4>
           <ul className="mt-2 space-y-2">
-            {stats.top_procedures.slice(0, 3).map((item) => (
+            {stats.top_procedures.slice(0, 3).map((item, i) => (
               <li
-                key={item.ops_code}
+                key={i}
                 className="flex items-start justify-between gap-4 rounded-lg border bg-background px-3 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">{item.ops_code}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {item.ops_code}
+                  </p>
                   <p className="text-sm text-muted-foreground">{item.term ?? "—"}</p>
                 </div>
                 <p className="shrink-0 text-sm font-semibold text-foreground">
