@@ -36,6 +36,9 @@ export function HospitalMap() {
   const selectedICD = useFilterStore((state) => state.selectedICD);
   const selectedOPS = useFilterStore((state) => state.selectedOPS);
   const mapFlyToTarget = useFilterStore((state) => state.mapFlyToTarget);
+  const comparisonEnabled = useFilterStore((state) => state.comparisonEnabled);
+  const compareRegion = useFilterStore((state) => state.compareRegion);
+  const setCompareRegion = useFilterStore((state) => state.setCompareRegion);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
   const [hasGeoJsonError, setHasGeoJsonError] = useState(false);
   const [hoveredBundesland, setHoveredBundesland] = useState<string | null>(null);
@@ -169,15 +172,26 @@ export function HospitalMap() {
     }
 
     if (isCustomRegionMode) {
-      pinRadius(event.lngLat.lat, event.lngLat.lng, radiusPin?.radius_km ?? 50);
+      if (comparisonEnabled && !compareRegion) {
+        setCompareRegion({
+          lat: event.lngLat.lat,
+          lon: event.lngLat.lng,
+          radius_km: 50,
+        });
+      } else {
+        pinRadius(event.lngLat.lat, event.lngLat.lng, radiusPin?.radius_km ?? 50);
+      }
     }
   }
 
-  const cursor = isBundeslandMode
-    ? "pointer"
-    : isCustomRegionMode
-      ? "crosshair"
-      : "grab";
+  const cursor =
+    isBundeslandMode
+      ? "pointer"
+      : isCustomRegionMode && comparisonEnabled && !compareRegion
+        ? "cell"
+        : isCustomRegionMode
+          ? "crosshair"
+          : "grab";
 
   return (
     <div className="h-full w-full bg-slate-100">
@@ -207,6 +221,16 @@ export function HospitalMap() {
           <RadiusCircle
             pin={radiusPin}
             onDragEnd={(lat, lon) => pinRadius(lat, lon, radiusPin.radius_km)}
+            color="#ef4444"
+          />
+        )}
+        {isCustomRegionMode && compareRegion && (
+          <RadiusCircle
+            pin={compareRegion}
+            onDragEnd={(lat, lon) =>
+              setCompareRegion({ ...compareRegion, lat, lon })
+            }
+            color="#8000ff"
           />
         )}
       </Map>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { QueryError } from "@/components/ui/query-error";
 import { StatsPanel, StatsPanelSkeleton } from "@/components/panels/StatsPanel";
+import { ComparisonPanel } from "@/components/panels/ComparisonPanel";
 import { useStatistics } from "@/hooks/useStatistics";
 import { useHospitalsInRadius } from "@/hooks/useHospitalsInRadius";
 import { useFilterStore } from "@/store/useFilterStore";
@@ -13,6 +14,11 @@ export function CustomRegionPanel() {
   const radiusPin = useFilterStore((state) => state.radiusPin);
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const clearPin = useFilterStore((state) => state.clearPin);
+  const comparisonEnabled = useFilterStore((state) => state.comparisonEnabled);
+  const compareRegion = useFilterStore((state) => state.compareRegion);
+  const enableComparison = useFilterStore((state) => state.enableComparison);
+  const setCompareRegion = useFilterStore((state) => state.setCompareRegion);
+  const disableComparison = useFilterStore((state) => state.disableComparison);
   const stats = useStatistics();
   const radius = useHospitalsInRadius();
 
@@ -23,6 +29,13 @@ export function CustomRegionPanel() {
   const [lonFocused, setLonFocused] = useState(false);
   const [latDraft, setLatDraft] = useState("");
   const [lonDraft, setLonDraft] = useState("");
+
+  // Disable comparison if primary pin is cleared
+  useEffect(() => {
+    if (!radiusPin && comparisonEnabled) {
+      disableComparison();
+    }
+  }, [radiusPin, comparisonEnabled, disableComparison]);
 
   const displayLat = latFocused ? latDraft : (radiusPin?.lat.toFixed(4) ?? "");
   const displayLon = lonFocused ? lonDraft : (radiusPin?.lon.toFixed(4) ?? "");
@@ -55,6 +68,13 @@ export function CustomRegionPanel() {
     clearPin();
     setLatDraft("");
     setLonDraft("");
+    disableComparison();
+  }
+
+  function handleComparisonRadiusChange(value: number) {
+    if (compareRegion) {
+      setCompareRegion({ ...compareRegion, radius_km: value });
+    }
   }
 
   return (
@@ -141,27 +161,63 @@ export function CustomRegionPanel() {
           >
             Clear pin
           </Button>
+
+          {radiusPin && (
+            <Button
+              type="button"
+              variant={comparisonEnabled && !compareRegion ? "default" : "outline"}
+              className="w-full"
+              onClick={() => enableComparison()}
+              disabled={comparisonEnabled && !compareRegion}
+            >
+              {comparisonEnabled && !compareRegion
+                ? "Pick on map"
+                : "Compare region"}
+            </Button>
+          )}
+
+          {compareRegion && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
+                <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  Comparison Radius
+                </label>
+                <span className="text-sm font-semibold text-foreground">
+                  {compareRegion.radius_km} km
+                </span>
+              </div>
+              <input
+                type="range"
+                min={10}
+                max={200}
+                step={5}
+                value={compareRegion.radius_km}
+                onChange={(e) =>
+                  handleComparisonRadiusChange(Number(e.target.value))
+                }
+                className="w-full accent-primary"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>10 km</span>
+                <span>200 km</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       <div className="mt-6 flex-1 pr-1">
+        {comparisonEnabled && !compareRegion && (
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-sm text-blue-900">
+            Click the map to place a comparison region
+          </div>
+        )}
+
         {radiusPin ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-3">
-              <span className="text-sm text-muted-foreground">
-                Hospitals in radius
-              </span>
-              {radius.isPending ? (
-                <Skeleton className="h-4 w-10" />
-              ) : radius.isError ? (
-                <span className="text-xs text-destructive">—</span>
-              ) : (
-                <span className="text-sm font-semibold text-foreground">
-                  {radius.data?.total.toLocaleString("de-DE") ?? "—"}
-                </span>
-              )}
-            </div>
-            {stats.isPending ? (
+            {comparisonEnabled ? (
+              <ComparisonPanel />
+            ) : stats.isPending ? (
               <StatsPanelSkeleton />
             ) : stats.isError ? (
               <QueryError

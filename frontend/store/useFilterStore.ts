@@ -42,8 +42,8 @@ export const useFilterStore = create<FilterState>((set) => ({
         nonce: (state.mapFlyToTarget?.nonce ?? 0) + 1,
       },
     })),
-  enableComparison: (compareRegion) =>
-    set({ comparisonEnabled: true, compareRegion }),
+  enableComparison: () => set({ comparisonEnabled: true, compareRegion: null }),
+  setCompareRegion: (compareRegion) => set({ compareRegion }),
   disableComparison: () =>
     set({ comparisonEnabled: false, compareRegion: null }),
   clearPin: () => set({ radiusPin: null }),
