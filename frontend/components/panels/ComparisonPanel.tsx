@@ -31,15 +31,19 @@ export function ComparisonPanel() {
             Region A vs Region B
           </h3>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={disableComparison}
-        >
+        <Button type="button" variant="ghost" size="sm" onClick={disableComparison}>
           Cancel
         </Button>
       </div>
+
+      {comparisonStats.isError && comparisonStats.error && (
+        <div className="mb-4">
+          <QueryError
+            message={comparisonStats.error.message}
+            onRetry={() => comparisonStats.refetch()}
+          />
+        </div>
+      )}
 
       <div className="overflow-x-auto">
         <ComparisonTable
@@ -47,8 +51,6 @@ export function ComparisonPanel() {
           comparisonData={comparisonData}
           isLoading={comparisonStats.isPending}
           isError={comparisonStats.isError}
-          error={comparisonStats.error}
-          onRetry={() => comparisonStats.refetch()}
         />
       </div>
     </section>
@@ -60,8 +62,6 @@ interface ComparisonTableProps {
   comparisonData: StatsScopeDTO | undefined;
   isLoading: boolean;
   isError: boolean;
-  error: Error | null;
-  onRetry: () => void;
 }
 
 function ComparisonTable({
@@ -69,8 +69,6 @@ function ComparisonTable({
   comparisonData,
   isLoading,
   isError,
-  error,
-  onRetry,
 }: ComparisonTableProps) {
   const metrics = [
     {
@@ -119,30 +117,30 @@ function ComparisonTable({
   ]);
 
   const mergedDiagnoses = Array.from(allDiagnosisCodes).map((code) => {
-    const primaryDiag = primaryData.top_diagnoses.find(
-      (d) => d.icd_code === code,
-    );
+    const primaryDiag = primaryData.top_diagnoses.find((d) => d.icd_code === code);
     const comparisonDiag = comparisonData?.top_diagnoses.find(
       (d) => d.icd_code === code,
     );
+    const term = primaryDiag?.term ?? comparisonDiag?.term;
 
     return {
       code,
+      term,
       primary: primaryDiag?.total_cases ?? 0,
       comparison: comparisonDiag?.total_cases ?? 0,
     };
   });
 
   const mergedProcedures = Array.from(allProcedureCodes).map((code) => {
-    const primaryProc = primaryData.top_procedures.find(
-      (p) => p.ops_code === code,
-    );
+    const primaryProc = primaryData.top_procedures.find((p) => p.ops_code === code);
     const comparisonProc = comparisonData?.top_procedures.find(
       (p) => p.ops_code === code,
     );
+    const term = primaryProc?.term ?? comparisonProc?.term;
 
     return {
       code,
+      term,
       primary: primaryProc?.total_cases ?? 0,
       comparison: comparisonProc?.total_cases ?? 0,
     };
@@ -156,20 +154,14 @@ function ComparisonTable({
             <th className="py-2 pr-3 text-left font-semibold text-foreground">
               Metric
             </th>
-            <th className="py-2 px-3 text-right font-semibold">
-              🔴 Region A
-            </th>
-            <th className="py-2 px-3 text-right font-semibold">
-              🟣 Region B
-            </th>
+            <th className="py-2 px-3 text-right font-semibold">🔴 Region A</th>
+            <th className="py-2 px-3 text-right font-semibold">🟣 Region B</th>
           </tr>
         </thead>
         <tbody>
           {metrics.map((metric) => (
             <tr key={metric.label} className="border-b">
-              <td className="py-3 pr-3 text-muted-foreground">
-                {metric.label}
-              </td>
+              <td className="py-3 pr-3 text-muted-foreground">{metric.label}</td>
               <td className="py-3 px-3 text-right font-medium text-foreground">
                 {metric.primary?.toLocaleString("de-DE") ?? "—"}
               </td>
@@ -177,12 +169,18 @@ function ComparisonTable({
                 className={`py-3 px-3 text-right font-medium ${
                   isLoading
                     ? "text-muted-foreground"
-                    : getHighlightClass(metric.primary, metric.comparison)
+                    : isError
+                      ? "text-destructive"
+                      : getHighlightClass(metric.primary, metric.comparison)
                 }`}
               >
                 {isLoading ? (
                   <Skeleton className="h-4 w-12 ml-auto" />
-                ) : metric.comparison?.toLocaleString("de-DE") ?? "—"}
+                ) : isError ? (
+                  <span className="text-xs">—</span>
+                ) : (
+                  (metric.comparison?.toLocaleString("de-DE") ?? "—")
+                )}
               </td>
             </tr>
           ))}
@@ -190,14 +188,15 @@ function ComparisonTable({
       </table>
 
       <div className="pt-2">
-        <h4 className="mb-3 text-sm font-semibold text-foreground">
-          Top Diagnoses
-        </h4>
+        <h4 className="mb-3 text-sm font-semibold text-foreground">Top Diagnoses</h4>
         <table className="w-full border-collapse text-sm">
           <tbody>
             {mergedDiagnoses.map((item) => (
               <tr key={item.code} className="border-b">
-                <td className="py-2 pr-3 font-medium text-foreground">
+                <td
+                  className="py-2 pr-3 font-medium text-foreground cursor-help"
+                  title={item.term || "No term available"}
+                >
                   {item.code}
                 </td>
                 <td className="py-2 px-3 text-right text-muted-foreground">
@@ -229,7 +228,10 @@ function ComparisonTable({
           <tbody>
             {mergedProcedures.map((item) => (
               <tr key={item.code} className="border-b">
-                <td className="py-2 pr-3 font-medium text-foreground">
+                <td
+                  className="py-2 pr-3 font-medium text-foreground cursor-help"
+                  title={item.term || "No term available"}
+                >
                   {item.code}
                 </td>
                 <td className="py-2 px-3 text-right text-muted-foreground">
@@ -243,6 +245,8 @@ function ComparisonTable({
                 >
                   {isLoading ? (
                     <Skeleton className="h-4 w-12 ml-auto" />
+                  ) : isError ? (
+                    <span className="text-xs text-destructive">Error</span>
                   ) : (
                     item.comparison.toLocaleString("de-DE")
                   )}
@@ -252,15 +256,14 @@ function ComparisonTable({
           </tbody>
         </table>
       </div>
-
-      {isError && error && (
-        <QueryError message={error.message} onRetry={onRetry} />
-      )}
     </div>
   );
 }
 
-function getHighlightClass(primary: number | undefined, comparison: number | undefined): string {
+function getHighlightClass(
+  primary: number | undefined,
+  comparison: number | undefined,
+): string {
   if (primary === undefined || comparison === undefined) {
     return "text-muted-foreground";
   }

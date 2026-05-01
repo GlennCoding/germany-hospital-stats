@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { QueryError } from "@/components/ui/query-error";
 import { StatsPanel, StatsPanelSkeleton } from "@/components/panels/StatsPanel";
 import { ComparisonPanel } from "@/components/panels/ComparisonPanel";
@@ -14,13 +13,13 @@ export function CustomRegionPanel() {
   const radiusPin = useFilterStore((state) => state.radiusPin);
   const pinRadius = useFilterStore((state) => state.pinRadius);
   const clearPin = useFilterStore((state) => state.clearPin);
+  const regionMode = useFilterStore((state) => state.regionMode);
   const comparisonEnabled = useFilterStore((state) => state.comparisonEnabled);
   const compareRegion = useFilterStore((state) => state.compareRegion);
   const enableComparison = useFilterStore((state) => state.enableComparison);
   const setCompareRegion = useFilterStore((state) => state.setCompareRegion);
   const disableComparison = useFilterStore((state) => state.disableComparison);
   const stats = useStatistics();
-  const radius = useHospitalsInRadius();
 
   // Hold the in-progress string only while the field is focused.
   // When not focused, fall back to the store value so map clicks / drags
@@ -36,6 +35,13 @@ export function CustomRegionPanel() {
       disableComparison();
     }
   }, [radiusPin, comparisonEnabled, disableComparison]);
+
+  // Disable comparison if regionMode changes away from customRegion
+  useEffect(() => {
+    if (regionMode !== "customRegion" && comparisonEnabled) {
+      disableComparison();
+    }
+  }, [regionMode, comparisonEnabled, disableComparison]);
 
   const displayLat = latFocused ? latDraft : (radiusPin?.lat.toFixed(4) ?? "");
   const displayLon = lonFocused ? lonDraft : (radiusPin?.lon.toFixed(4) ?? "");

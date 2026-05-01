@@ -335,6 +335,10 @@ interface DepartmentYearDTO {
 
 ---
 
+IMPORTANT: ops_codes and icd_codes are NOT unique
+
+---
+
 ## Build Phases
 
 **Important: Complete each phase fully before moving to the next. Each phase must end with something visually working and testable.**
