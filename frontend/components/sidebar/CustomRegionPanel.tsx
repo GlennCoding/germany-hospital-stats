@@ -2,11 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { StatsPanel, StatsPanelSkeleton } from "@/components/panels/StatsPanel";
 import { ComparisonPanel } from "@/components/panels/ComparisonPanel";
 import { useStatistics } from "@/hooks/useStatistics";
 import { useFilterStore } from "@/store/useFilterStore";
+import { bundeslandNames } from "@/lib/bundeslaender";
 
 export function CustomRegionPanel() {
   const radiusPin = useFilterStore((state) => state.radiusPin);
@@ -14,15 +22,13 @@ export function CustomRegionPanel() {
   const clearPin = useFilterStore((state) => state.clearPin);
   const regionMode = useFilterStore((state) => state.regionMode);
   const comparisonEnabled = useFilterStore((state) => state.comparisonEnabled);
+  const comparisonType = useFilterStore((state) => state.comparisonType);
   const compareRegion = useFilterStore((state) => state.compareRegion);
   const enableComparison = useFilterStore((state) => state.enableComparison);
   const setCompareRegion = useFilterStore((state) => state.setCompareRegion);
   const disableComparison = useFilterStore((state) => state.disableComparison);
   const stats = useStatistics();
 
-  // Hold the in-progress string only while the field is focused.
-  // When not focused, fall back to the store value so map clicks / drags
-  // are reflected immediately without an effect.
   const [latFocused, setLatFocused] = useState(false);
   const [lonFocused, setLonFocused] = useState(false);
   const [latDraft, setLatDraft] = useState("");
@@ -32,28 +38,29 @@ export function CustomRegionPanel() {
   const [compareLatDraft, setCompareLatDraft] = useState("");
   const [compareLonDraft, setCompareLonDraft] = useState("");
 
-  // Disable comparison if primary pin is cleared
   useEffect(() => {
     if (!radiusPin && comparisonEnabled) {
       disableComparison();
     }
   }, [radiusPin, comparisonEnabled, disableComparison]);
 
-  // Disable comparison if regionMode changes away from customRegion
   useEffect(() => {
     if (regionMode !== "customRegion" && comparisonEnabled) {
       disableComparison();
     }
   }, [regionMode, comparisonEnabled, disableComparison]);
 
+  const compareCustomRegion =
+    compareRegion?.type === "customRegion" ? compareRegion : null;
+
   const displayLat = latFocused ? latDraft : (radiusPin?.lat.toFixed(4) ?? "");
   const displayLon = lonFocused ? lonDraft : (radiusPin?.lon.toFixed(4) ?? "");
   const displayCompareLat = compareLatFocused
     ? compareLatDraft
-    : (compareRegion?.lat.toFixed(4) ?? "");
+    : (compareCustomRegion?.lat.toFixed(4) ?? "");
   const displayCompareLon = compareLonFocused
     ? compareLonDraft
-    : (compareRegion?.lon.toFixed(4) ?? "");
+    : (compareCustomRegion?.lon.toFixed(4) ?? "");
 
   function handleLatChange(value: string) {
     setLatDraft(value);
@@ -80,8 +87,12 @@ export function CustomRegionPanel() {
   }
 
   function handleClear() {
-    if (compareRegion) {
-      pinRadius(compareRegion.lat, compareRegion.lon, compareRegion.radius_km);
+    if (compareCustomRegion) {
+      pinRadius(
+        compareCustomRegion.lat,
+        compareCustomRegion.lon,
+        compareCustomRegion.radius_km,
+      );
       setCompareLatDraft("");
       setCompareLonDraft("");
       disableComparison();
@@ -96,25 +107,39 @@ export function CustomRegionPanel() {
   function handleComparisonLatChange(value: string) {
     setCompareLatDraft(value);
     const lat = parseFloat(value);
-    const lon = compareRegion?.lon ?? parseFloat(displayCompareLon);
-    if (compareRegion && isFinite(lat) && isFinite(lon)) {
-      setCompareRegion({ ...compareRegion, lat, lon });
+    const lon = compareCustomRegion?.lon ?? parseFloat(displayCompareLon);
+    if (compareCustomRegion && isFinite(lat) && isFinite(lon)) {
+      setCompareRegion({ ...compareCustomRegion, lat, lon });
     }
   }
 
   function handleComparisonLonChange(value: string) {
     setCompareLonDraft(value);
-    const lat = compareRegion?.lat ?? parseFloat(displayCompareLat);
+    const lat = compareCustomRegion?.lat ?? parseFloat(displayCompareLat);
     const lon = parseFloat(value);
-    if (compareRegion && isFinite(lat) && isFinite(lon)) {
-      setCompareRegion({ ...compareRegion, lat, lon });
+    if (compareCustomRegion && isFinite(lat) && isFinite(lon)) {
+      setCompareRegion({ ...compareCustomRegion, lat, lon });
     }
   }
 
   function handleComparisonRadiusChange(value: number) {
-    if (compareRegion) {
-      setCompareRegion({ ...compareRegion, radius_km: value });
+    if (compareCustomRegion) {
+      setCompareRegion({ ...compareCustomRegion, radius_km: value });
     }
+  }
+
+  function handleCompareRegionClick() {
+    if (comparisonEnabled && comparisonType !== "customRegion") {
+      disableComparison();
+    }
+    enableComparison("customRegion");
+  }
+
+  function handleCompareStateClick() {
+    if (comparisonEnabled && comparisonType !== "bundesland") {
+      disableComparison();
+    }
+    enableComparison("bundesland");
   }
 
   return (
@@ -202,25 +227,70 @@ export function CustomRegionPanel() {
             Clear pin
           </Button>
 
-          {radiusPin && !compareRegion && (
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={() => enableComparison()}
-              disabled={comparisonEnabled && !compareRegion}
-            >
-              Compare region
-            </Button>
-          )}
-
-          {comparisonEnabled && !compareRegion && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-sm text-blue-900">
-              Click the map to place a comparison region
+          {radiusPin && !comparisonEnabled && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Compare with...
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleCompareRegionClick}
+                >
+                  📍 Region
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleCompareStateClick}
+                >
+                  🗺 State
+                </Button>
+              </div>
             </div>
           )}
 
-          {compareRegion && (
+          {comparisonEnabled &&
+            comparisonType === "customRegion" &&
+            !compareRegion && (
+              <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-sm text-blue-900">
+                Click the map to place a comparison region
+              </div>
+            )}
+
+          {comparisonEnabled && comparisonType === "bundesland" && (
+            <div className="space-y-2">
+              <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Select State
+              </label>
+              <Select
+                value={
+                  compareRegion?.type === "bundesland" ? compareRegion.name : ""
+                }
+                onValueChange={(value) => {
+                  if (value) {
+                    setCompareRegion({ type: "bundesland", name: value });
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="— Choose a state —" />
+                </SelectTrigger>
+                <SelectContent>
+                  {bundeslandNames.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {compareCustomRegion && (
             <div className="grid grid-cols-2 gap-2 border-t pt-5 mt-5">
               <div className="space-y-1">
                 <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
@@ -261,14 +331,14 @@ export function CustomRegionPanel() {
             </div>
           )}
 
-          {compareRegion && (
+          {compareCustomRegion && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   Comparison Radius
                 </label>
                 <span className="text-sm font-semibold text-foreground">
-                  {compareRegion.radius_km} km
+                  {compareCustomRegion.radius_km} km
                 </span>
               </div>
               <input
@@ -276,7 +346,7 @@ export function CustomRegionPanel() {
                 min={10}
                 max={200}
                 step={5}
-                value={compareRegion.radius_km}
+                value={compareCustomRegion.radius_km}
                 onChange={(e) =>
                   handleComparisonRadiusChange(Number(e.target.value))
                 }
@@ -290,15 +360,14 @@ export function CustomRegionPanel() {
           )}
         </div>
 
-        {compareRegion && (
+        {comparisonEnabled && (
           <Button
             type="button"
             variant="outline"
             className="w-full"
             onClick={disableComparison}
-            disabled={!radiusPin}
           >
-            Clear Pin
+            Cancel comparison
           </Button>
         )}
       </div>
