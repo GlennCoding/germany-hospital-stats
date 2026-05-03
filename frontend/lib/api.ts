@@ -43,7 +43,7 @@ function buildQuery(params?: object): string {
   return qs ? `?${qs}` : "";
 }
 
-async function apiFetch<T>(
+export async function apiFetch<T>(
   path: string,
   params?: object,
 ): Promise<T> {
