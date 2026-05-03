@@ -1,5 +1,7 @@
 # German Hospital Statistics Platform
 
+<div align="center"><img src="assets/feature-overview.jpg" /></div>
+
 A university project for analyzing and visualizing German hospital data. The system ingests publicly available hospital quality reports published by German hospitals, enriches them with ICD-10 diagnosis codes and OPS procedure codes, and exposes the data through a REST API.
 
 > **Note:** The `data_sets/` folder is nearly empty in this repository. The raw XML hospital reports, ICD, and OPS classification files are too large to commit to git. You will need to source and place them manually — see [ingestion/README.md](ingestion/README.md) for details.
