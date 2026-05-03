@@ -29,7 +29,7 @@ export function ComparisonPanel() {
             Comparison
           </p>
           <h3 className="text-lg font-semibold text-foreground">
-            Region A vs Region B
+            Region A vs {compareRegion?.type === "bundesland" ? compareRegion.name : "Region B"}
           </h3>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={disableComparison}>

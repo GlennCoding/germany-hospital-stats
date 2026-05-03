@@ -77,6 +77,8 @@ export function Sidebar() {
   const setRegionMode = useFilterStore((state) => state.setRegionMode);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
   const clearPin = useFilterStore((state) => state.clearPin);
+  const setSelectedICD = useFilterStore((state) => state.setSelectedICD);
+  const setSelectedOPS = useFilterStore((state) => state.setSelectedOPS);
 
   function handleSelect(item: NavItem) {
     setActiveSidebarPanel(item.panel);
@@ -87,6 +89,14 @@ export function Sidebar() {
 
     if (item.panel !== "customRegion") {
       clearPin();
+    }
+
+    if (item.panel !== "icdSearch") {
+      setSelectedICD(null);
+    }
+
+    if (item.panel !== "opsSearch") {
+      setSelectedOPS(null);
     }
 
     if (item.regionMode) {

@@ -644,7 +644,7 @@ client falls back to that value when the var is unset.
 
 ---
 
-### Phase 10 — Compare Custom Region vs Bundesland
+### Phase 10 — Compare Custom Region vs Bundesland (Implemented ✅)
 
 **Goal:** Allow the user to compare their custom radius region against a federal state (Bundesland) directly from the Custom Region panel.
 

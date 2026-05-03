@@ -12,7 +12,7 @@ import type {
 const initialState = {
   year: 2023,
   regionMode: "national" as RegionMode,
-  activeSidebarPanel: "bundesland" as SidebarPanel,
+  activeSidebarPanel: "hospitalSearch" as SidebarPanel,
   selectedBundesland: null,
   radiusPin: null,
   selectedHospitalId: null,

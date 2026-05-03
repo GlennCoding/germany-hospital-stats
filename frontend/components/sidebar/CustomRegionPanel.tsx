@@ -129,16 +129,10 @@ export function CustomRegionPanel() {
   }
 
   function handleCompareRegionClick() {
-    if (comparisonEnabled && comparisonType !== "customRegion") {
-      disableComparison();
-    }
     enableComparison("customRegion");
   }
 
   function handleCompareStateClick() {
-    if (comparisonEnabled && comparisonType !== "bundesland") {
-      disableComparison();
-    }
     enableComparison("bundesland");
   }
 
@@ -227,7 +221,7 @@ export function CustomRegionPanel() {
             Clear pin
           </Button>
 
-          {radiusPin && !comparisonEnabled && (
+          {radiusPin && (
             <div className="space-y-2">
               <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Compare with...
@@ -235,7 +229,7 @@ export function CustomRegionPanel() {
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant={comparisonEnabled && comparisonType === "customRegion" ? "default" : "outline"}
                   className="w-full"
                   onClick={handleCompareRegionClick}
                 >
@@ -243,7 +237,7 @@ export function CustomRegionPanel() {
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant={comparisonEnabled && comparisonType === "bundesland" ? "default" : "outline"}
                   className="w-full"
                   onClick={handleCompareStateClick}
                 >
