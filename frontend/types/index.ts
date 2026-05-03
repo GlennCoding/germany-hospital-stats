@@ -114,6 +114,19 @@ export interface HospitalMapDTO {
   state?: string;
 }
 
+export interface TopCodeDTO {
+  code: string;
+  term?: string;
+  total_cases: number;
+}
+
+export interface HospitalDetailDTO {
+  id: number;
+  ik_number: number;
+  top_icd: TopCodeDTO[];
+  top_ops: TopCodeDTO[];
+}
+
 export interface HospitalYearDTO {
   id: number;
   hospital_id: number;
