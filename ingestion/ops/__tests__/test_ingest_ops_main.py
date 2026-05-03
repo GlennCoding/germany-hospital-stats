@@ -16,7 +16,7 @@ def test_parses_success_cases(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_ops_file(str(path))
@@ -40,7 +40,7 @@ def test_skips_exact_duplicate_rows(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_ops_file(str(path))
@@ -60,7 +60,7 @@ def test_keeps_same_code_with_different_terms(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_ops_file(str(path))
@@ -69,6 +69,19 @@ def test_keeps_same_code_with_different_terms(tmp_path: Path) -> None:
         ("1-11a.1a", "Operations Synonym 1"),
         ("1-11a.1a", "Operations Synonym 2"),
     ]
+
+
+def test_replaces_umlauts_in_term(tmp_path: Path) -> None:
+    path = tmp_path / "ops.txt"
+    path.write_text(
+        "1|0|5-500||Äußere Überprüfung mit Öffnung und Spülung\n",
+        encoding="utf-8",
+    )
+
+    entries = parse_ops_file(str(path))
+
+    assert len(entries) == 1
+    assert entries[0].term == "Aeussere Ueberpruefung mit Oeffnung und Spuelung"
 
 
 def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
@@ -86,7 +99,7 @@ def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_ops_file(str(path))

@@ -16,6 +16,7 @@ from backend.modules.hospital.types.dto import (
     HospitalYearDTO,
     NearestHospitalDTO,
     RadiusResultDTO,
+    TopCodeDTO,
     TrendPointDTO,
 )
 
@@ -36,7 +37,20 @@ class HospitalService:
         hospital = await self.repo.get_by_id(hospital_id)
         if not hospital:
             raise HospitalNotFound(hospital_id)
-        return HospitalDetailDTO.model_validate(hospital)
+        top_icd_rows = await self.repo.get_top_icd(hospital_id)
+        top_ops_rows = await self.repo.get_top_ops(hospital_id)
+        return HospitalDetailDTO(
+            id=hospital.id,
+            ik_number=hospital.ik_number,
+            top_icd=[
+                TopCodeDTO(code=r.icd_code, term=r.term, total_cases=r.total_cases)
+                for r in top_icd_rows
+            ],
+            top_ops=[
+                TopCodeDTO(code=r.ops_code, term=r.term, total_cases=r.total_cases)
+                for r in top_ops_rows
+            ],
+        )
 
     # ------------------------------------------------------------------
     # Hospital_Year

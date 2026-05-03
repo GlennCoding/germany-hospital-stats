@@ -18,6 +18,12 @@ class HospitalMapDTO(BaseModel):
     state: Optional[str]
 
 
+class TopCodeDTO(BaseModel):
+    code: str
+    term: Optional[str]
+    total_cases: int
+
+
 class HospitalDetailDTO(BaseModel):
     """Single Hospital"""
 
@@ -25,6 +31,8 @@ class HospitalDetailDTO(BaseModel):
     model_config = {"from_attributes": True}
     id: int
     ik_number: int
+    top_icd: list[TopCodeDTO] = []
+    top_ops: list[TopCodeDTO] = []
 
 
 class HospitalYearDTO(BaseModel):

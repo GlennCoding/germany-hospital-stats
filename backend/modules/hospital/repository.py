@@ -1,10 +1,18 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from geoalchemy2.functions import ST_DWithin, ST_Distance, ST_MakePoint, ST_SetSRID
 from typing import Optional
 
 from shared.models.hospital_model import Hospital
 from shared.models.hospital_year_model import Hospital_Year
+from shared.models.department_model import Department
+from shared.models.department_year_model import Department_Year
+from shared.models.department_diagnosis_year_model import Department_Diagnosis_Year
+from shared.models.department_procedure_year_model import Department_Procedure_Year
+from shared.models.diagnosis_model import Diagnosis
+from shared.models.diagnosis_term_model import DiagnosisTerm
+from shared.models.procedure_model import Procedure
+from shared.models.procedure_term_model import ProcedureTerm
 
 
 def _point(lat: float, lon: float):
@@ -210,6 +218,104 @@ class HospitalRepository:
         rows = (await self.db.execute(q)).all()
         number_of_rows = len(rows)
         return [(r.Hospital_Year, r.ik_number, r.distance_m) for r in rows], number_of_rows
+
+    # ------------------------------------------------------------------
+    # Top ICD / OPS
+    # ------------------------------------------------------------------
+
+    async def get_top_icd(self, hospital_id: int, limit: int = 3):
+        latest_year = (
+            select(func.max(Hospital_Year.year))
+            .where(Hospital_Year.hospital_id == hospital_id)
+            .scalar_subquery()
+        )
+        term_subq = (
+            select(DiagnosisTerm.icd_id, func.min(DiagnosisTerm.term).label("term"))
+            .group_by(DiagnosisTerm.icd_id)
+            .subquery()
+        )
+        q = (
+            select(
+                Diagnosis.icd_code,
+                term_subq.c.term,
+                func.sum(Department_Diagnosis_Year.case_amount).label("total_cases"),
+            )
+            .select_from(Department)
+            .join(
+                Hospital_Year,
+                and_(
+                    Hospital_Year.hospital_id == Department.hospital_id,
+                    Hospital_Year.year == latest_year,
+                ),
+            )
+            .join(
+                Department_Year,
+                and_(
+                    Department_Year.department_id == Department.id,
+                    Department_Year.year == latest_year,
+                ),
+            )
+            .join(
+                Department_Diagnosis_Year,
+                Department_Diagnosis_Year.department_year_id == Department_Year.id,
+            )
+            .join(Diagnosis, Diagnosis.id == Department_Diagnosis_Year.diagnosis_id)
+            .outerjoin(term_subq, term_subq.c.icd_id == Diagnosis.id)
+            .where(Department.hospital_id == hospital_id)
+            .where(Department_Diagnosis_Year.case_amount.isnot(None))
+            .group_by(Diagnosis.icd_code, term_subq.c.term)
+            .order_by(func.sum(Department_Diagnosis_Year.case_amount).desc())
+            .limit(limit)
+        )
+        result = await self.db.execute(q)
+        return result.all()
+
+    async def get_top_ops(self, hospital_id: int, limit: int = 3):
+        latest_year = (
+            select(func.max(Hospital_Year.year))
+            .where(Hospital_Year.hospital_id == hospital_id)
+            .scalar_subquery()
+        )
+        term_subq = (
+            select(ProcedureTerm.procedure_id, func.min(ProcedureTerm.term).label("term"))
+            .group_by(ProcedureTerm.procedure_id)
+            .subquery()
+        )
+        q = (
+            select(
+                Procedure.ops_code,
+                term_subq.c.term,
+                func.sum(Department_Procedure_Year.case_amount).label("total_cases"),
+            )
+            .select_from(Department)
+            .join(
+                Hospital_Year,
+                and_(
+                    Hospital_Year.hospital_id == Department.hospital_id,
+                    Hospital_Year.year == latest_year,
+                ),
+            )
+            .join(
+                Department_Year,
+                and_(
+                    Department_Year.department_id == Department.id,
+                    Department_Year.year == latest_year,
+                ),
+            )
+            .join(
+                Department_Procedure_Year,
+                Department_Procedure_Year.department_year_id == Department_Year.id,
+            )
+            .join(Procedure, Procedure.id == Department_Procedure_Year.procedure_id)
+            .outerjoin(term_subq, term_subq.c.procedure_id == Procedure.id)
+            .where(Department.hospital_id == hospital_id)
+            .where(Department_Procedure_Year.case_amount.isnot(None))
+            .group_by(Procedure.ops_code, term_subq.c.term)
+            .order_by(func.sum(Department_Procedure_Year.case_amount).desc())
+            .limit(limit)
+        )
+        result = await self.db.execute(q)
+        return result.all()
 
     # ------------------------------------------------------------------
     # Trend
