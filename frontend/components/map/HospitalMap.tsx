@@ -163,6 +163,17 @@ export function HospitalMap() {
   }
 
   function handleClick(event: MapMouseEvent) {
+    // Handle custom region pin placement for bundesland comparison
+    if (comparisonEnabled && comparisonType === "bundesland" && !compareRegion) {
+      setCompareRegion({
+        type: "customRegion",
+        lat: event.lngLat.lat,
+        lon: event.lngLat.lng,
+        radius_km: 50,
+      });
+      return;
+    }
+
     if (isBundeslandMode) {
       const feature = event.features?.[0] as GermanyStateFeature | undefined;
       const name = feature?.properties?.NAME_1 ?? null;
@@ -187,10 +198,11 @@ export function HospitalMap() {
   }
 
   const cursor =
-    isBundeslandMode
-      ? "pointer"
-      : isCustomRegionMode && comparisonEnabled && !compareRegion && comparisonType === "customRegion"
-        ? "cell"
+    (comparisonEnabled && comparisonType === "bundesland" && !compareRegion) ||
+    (isCustomRegionMode && comparisonEnabled && !compareRegion && comparisonType === "customRegion")
+      ? "cell"
+      : isBundeslandMode
+        ? "pointer"
         : isCustomRegionMode
           ? "crosshair"
           : "grab";
@@ -218,7 +230,9 @@ export function HospitalMap() {
           hoveredBundesland={hoveredBundesland}
           choroplethColorMap={choroplethColorMap}
           comparisonBundesland={
-            compareRegion?.type === "bundesland" ? compareRegion.name : null
+            compareRegion?.type === "bundesland" || compareRegion?.type === "bundeslandVsBundesland"
+              ? compareRegion.name
+              : null
           }
         />
         <HospitalMarkers />
@@ -230,6 +244,15 @@ export function HospitalMap() {
           />
         )}
         {isCustomRegionMode && compareRegion?.type === "customRegion" && (
+          <RadiusCircle
+            pin={compareRegion}
+            onDragEnd={(lat, lon) =>
+              setCompareRegion({ ...compareRegion, lat, lon })
+            }
+            color="#8000ff"
+          />
+        )}
+        {isBundeslandMode && compareRegion?.type === "customRegion" && (
           <RadiusCircle
             pin={compareRegion}
             onDragEnd={(lat, lon) =>

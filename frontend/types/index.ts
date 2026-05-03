@@ -19,11 +19,12 @@ export interface MapFlyToTarget {
   nonce: number;
 }
 
-export type ComparisonType = "customRegion" | "bundesland" | null;
+export type ComparisonType = "customRegion" | "bundesland" | "bundeslandVsBundesland" | null;
 
 export type CompareRegion =
   | { type: "customRegion"; lat: number; lon: number; radius_km: number }
-  | { type: "bundesland"; name: string };
+  | { type: "bundesland"; name: string }
+  | { type: "bundeslandVsBundesland"; name: string };
 
 export interface FilterState {
   year: number;
