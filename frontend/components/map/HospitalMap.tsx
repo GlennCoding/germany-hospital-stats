@@ -37,6 +37,7 @@ export function HospitalMap() {
   const selectedOPS = useFilterStore((state) => state.selectedOPS);
   const mapFlyToTarget = useFilterStore((state) => state.mapFlyToTarget);
   const comparisonEnabled = useFilterStore((state) => state.comparisonEnabled);
+  const comparisonType = useFilterStore((state) => state.comparisonType);
   const compareRegion = useFilterStore((state) => state.compareRegion);
   const setCompareRegion = useFilterStore((state) => state.setCompareRegion);
   const [statesData, setStatesData] = useState<GeoJsonData | null>(null);
@@ -172,8 +173,9 @@ export function HospitalMap() {
     }
 
     if (isCustomRegionMode) {
-      if (comparisonEnabled && !compareRegion) {
+      if (comparisonEnabled && !compareRegion && comparisonType === "customRegion") {
         setCompareRegion({
+          type: "customRegion",
           lat: event.lngLat.lat,
           lon: event.lngLat.lng,
           radius_km: 50,
@@ -187,7 +189,7 @@ export function HospitalMap() {
   const cursor =
     isBundeslandMode
       ? "pointer"
-      : isCustomRegionMode && comparisonEnabled && !compareRegion
+      : isCustomRegionMode && comparisonEnabled && !compareRegion && comparisonType === "customRegion"
         ? "cell"
         : isCustomRegionMode
           ? "crosshair"
@@ -215,6 +217,9 @@ export function HospitalMap() {
           selectedBundesland={selectedBundesland}
           hoveredBundesland={hoveredBundesland}
           choroplethColorMap={choroplethColorMap}
+          comparisonBundesland={
+            compareRegion?.type === "bundesland" ? compareRegion.name : null
+          }
         />
         <HospitalMarkers />
         {isCustomRegionMode && radiusPin && (
@@ -224,7 +229,7 @@ export function HospitalMap() {
             color="#ef4444"
           />
         )}
-        {isCustomRegionMode && compareRegion && (
+        {isCustomRegionMode && compareRegion?.type === "customRegion" && (
           <RadiusCircle
             pin={compareRegion}
             onDragEnd={(lat, lon) =>

@@ -13,6 +13,7 @@ interface Props {
   selectedBundesland: string | null;
   hoveredBundesland: string | null;
   choroplethColorMap: Record<string, string> | null;
+  comparisonBundesland?: string | null;
 }
 
 export function choroplethColor(share: number): string {
@@ -23,7 +24,7 @@ export function choroplethColor(share: number): string {
   return "#f7fbff";
 }
 
-export function BundeslandLayer({ statesData, selectedBundesland, hoveredBundesland, choroplethColorMap }: Props) {
+export function BundeslandLayer({ statesData, selectedBundesland, hoveredBundesland, choroplethColorMap, comparisonBundesland }: Props) {
   let fillLayer: FillLayerProps;
   let borderLayer: LineLayerProps;
 
@@ -61,6 +62,8 @@ export function BundeslandLayer({ statesData, selectedBundesland, hoveredBundesl
           "case",
           ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
           "#2563eb",
+          ["==", ["get", "NAME_1"], comparisonBundesland ?? ""],
+          "#800080",
           ["==", ["get", "NAME_1"], hoveredBundesland ?? ""],
           "#93c5fd",
           "#2563eb",
@@ -69,6 +72,8 @@ export function BundeslandLayer({ statesData, selectedBundesland, hoveredBundesl
           "case",
           ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
           0.3,
+          ["==", ["get", "NAME_1"], comparisonBundesland ?? ""],
+          0.15,
           ["==", ["get", "NAME_1"], hoveredBundesland ?? ""],
           0.18,
           0.02,
@@ -84,11 +89,15 @@ export function BundeslandLayer({ statesData, selectedBundesland, hoveredBundesl
           "case",
           ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
           "#1d4ed8",
+          ["==", ["get", "NAME_1"], comparisonBundesland ?? ""],
+          "#800080",
           "#4b5563",
         ],
         "line-width": [
           "case",
           ["==", ["get", "NAME_1"], selectedBundesland ?? ""],
+          2.8,
+          ["==", ["get", "NAME_1"], comparisonBundesland ?? ""],
           2.8,
           1.4,
         ],

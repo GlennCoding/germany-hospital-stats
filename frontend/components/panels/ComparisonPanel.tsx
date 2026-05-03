@@ -10,6 +10,7 @@ import type { StatsScopeDTO } from "@/types";
 
 export function ComparisonPanel() {
   const disableComparison = useFilterStore((state) => state.disableComparison);
+  const compareRegion = useFilterStore((state) => state.compareRegion);
   const stats = useStatistics();
   const comparisonStats = useComparisonStatistics();
 
@@ -28,7 +29,7 @@ export function ComparisonPanel() {
             Comparison
           </p>
           <h3 className="text-lg font-semibold text-foreground">
-            Region A vs Region B
+            Region A vs {compareRegion?.type === "bundesland" ? compareRegion.name : "Region B"}
           </h3>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={disableComparison}>
@@ -51,6 +52,9 @@ export function ComparisonPanel() {
           comparisonData={comparisonData}
           isLoading={comparisonStats.isPending}
           isError={comparisonStats.isError}
+          comparisonLabel={
+            compareRegion?.type === "bundesland" ? compareRegion.name : "Region B"
+          }
         />
       </div>
     </section>
@@ -62,6 +66,7 @@ interface ComparisonTableProps {
   comparisonData: StatsScopeDTO | undefined;
   isLoading: boolean;
   isError: boolean;
+  comparisonLabel: string;
 }
 
 function ComparisonTable({
@@ -69,6 +74,7 @@ function ComparisonTable({
   comparisonData,
   isLoading,
   isError,
+  comparisonLabel,
 }: ComparisonTableProps) {
   const metrics = [
     {
@@ -115,7 +121,7 @@ function ComparisonTable({
               Metric
             </th>
             <th className="py-2 px-3 text-right font-semibold">🔴 Region A</th>
-            <th className="py-2 px-3 text-right font-semibold">🟣 Region B</th>
+            <th className="py-2 px-3 text-right font-semibold">🟣 {comparisonLabel}</th>
           </tr>
         </thead>
         <tbody>
@@ -181,7 +187,7 @@ function ComparisonTable({
           {comparisonData && (
             <div>
               <div className="mb-2 text-xs font-medium text-foreground">
-                🟣 Region B
+                🟣 {comparisonLabel}
               </div>
               <table className="w-full border-collapse text-sm">
                 <tbody>
@@ -246,7 +252,7 @@ function ComparisonTable({
           {comparisonData && (
             <div>
               <div className="mb-2 text-xs font-medium text-foreground">
-                🟣 Region B
+                🟣 {comparisonLabel}
               </div>
               <table className="w-full border-collapse text-sm">
                 <tbody>

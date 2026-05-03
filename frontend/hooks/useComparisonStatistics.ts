@@ -11,12 +11,9 @@ export function useComparisonStatistics() {
   const compareRegion = useFilterStore((s) => s.compareRegion);
 
   const params: StatisticsParams | null = compareRegion
-    ? {
-        year,
-        lat: compareRegion.lat,
-        lon: compareRegion.lon,
-        radius_km: compareRegion.radius_km,
-      }
+    ? compareRegion.type === "customRegion"
+      ? { year, lat: compareRegion.lat, lon: compareRegion.lon, radius_km: compareRegion.radius_km }
+      : { year, bundesland: compareRegion.name }
     : null;
 
   return useQuery({
