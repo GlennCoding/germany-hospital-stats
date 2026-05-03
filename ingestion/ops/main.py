@@ -19,6 +19,18 @@ class CorruptedLine(BaseModel):
     raw_line: str
 
 
+def replace_umlauts(text: str) -> str:
+    return (
+        text.replace("ä", "ae")
+        .replace("ö", "oe")
+        .replace("ü", "ue")
+        .replace("Ä", "Ae")
+        .replace("Ö", "Oe")
+        .replace("Ü", "Ue")
+        .replace("ß", "ss")
+    )
+
+
 def map_ops_line_to_entities(
     fields: list[str], line_number: int, raw_line: str
 ) -> list[OPS_Term_Entity] | None:
@@ -26,7 +38,7 @@ def map_ops_line_to_entities(
     coding_type = fields[0].strip()
     primary_code_1 = fields[2].strip()
     primary_code_2 = fields[3].strip()
-    text = fields[4].strip()
+    text = replace_umlauts(fields[4].strip())
 
     if coding_type == "0":
         return []
@@ -78,7 +90,7 @@ def parse_ops_file(
     seen_entities: set[OPS_Term_Entity] = set()
     active_logger = log or logging.getLogger(__name__)
 
-    with open(filepath, "r", encoding="latin-1") as f:
+    with open(filepath, "r", encoding="utf-8") as f:
         for line_number, line in enumerate(f, start=1):
             raw_line = line.rstrip("\n")
 

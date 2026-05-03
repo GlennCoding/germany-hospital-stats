@@ -22,7 +22,7 @@ def test_parses_success_cases(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_icd_file(str(path))
@@ -48,7 +48,7 @@ def test_skips_exact_duplicate_rows(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_icd_file(str(path))
@@ -68,15 +68,28 @@ def test_keeps_same_code_with_different_terms(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_icd_file(str(path))
 
     assert [(entry.icd_code, entry.term) for entry in entries] == [
-        ("F60.31", "Borderline-Persönlichkeitsstörung"),
+        ("F60.31", "Borderline-Persoenlichkeitsstoerung"),
         ("F60.31", "Psychisches Borderline-Syndrom"),
     ]
+
+
+def test_replaces_umlauts_in_term(tmp_path: Path) -> None:
+    path = tmp_path / "icd.txt"
+    path.write_text(
+        "1|1|0|A01||||Ärztliche Überprüfung für Übelkeit und Müdigkeit\n",
+        encoding="utf-8",
+    )
+
+    entries = parse_icd_file(str(path))
+
+    assert len(entries) == 1
+    assert entries[0].term == "Aerztliche Ueberpruefung fuer Uebelkeit und Muedigkeit"
 
 
 def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
@@ -95,7 +108,7 @@ def test_skips_malformed_and_unusable_rows(tmp_path: Path) -> None:
             ]
         )
         + "\n",
-        encoding="latin-1",
+        encoding="utf-8",
     )
 
     entries = parse_icd_file(str(path))
