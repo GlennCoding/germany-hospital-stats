@@ -11,6 +11,8 @@ import type { StatsScopeDTO } from "@/types";
 export function ComparisonPanel() {
   const disableComparison = useFilterStore((state) => state.disableComparison);
   const compareRegion = useFilterStore((state) => state.compareRegion);
+  const comparisonType = useFilterStore((state) => state.comparisonType);
+  const selectedBundesland = useFilterStore((state) => state.selectedBundesland);
   const stats = useStatistics();
   const comparisonStats = useComparisonStatistics();
 
@@ -21,6 +23,25 @@ export function ComparisonPanel() {
     return null;
   }
 
+  const getComparisonLabel = () => {
+    if (comparisonType === "bundeslandVsBundesland") {
+      return compareRegion?.type === "bundeslandVsBundesland"
+        ? compareRegion.name
+        : "Select state";
+    }
+    if (compareRegion?.type === "bundesland") {
+      return compareRegion.name;
+    }
+    return "Region B";
+  };
+
+  const getPrimaryLabel = () => {
+    if (comparisonType === "bundeslandVsBundesland") {
+      return selectedBundesland || "Region A";
+    }
+    return "Region A";
+  };
+
   return (
     <section className="space-y-4 border-t pt-5">
       <div className="flex items-center justify-between">
@@ -29,7 +50,7 @@ export function ComparisonPanel() {
             Comparison
           </p>
           <h3 className="text-lg font-semibold text-foreground">
-            Region A vs {compareRegion?.type === "bundesland" ? compareRegion.name : "Region B"}
+            {getPrimaryLabel()} vs {getComparisonLabel()}
           </h3>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={disableComparison}>
@@ -52,9 +73,8 @@ export function ComparisonPanel() {
           comparisonData={comparisonData}
           isLoading={comparisonStats.isPending}
           isError={comparisonStats.isError}
-          comparisonLabel={
-            compareRegion?.type === "bundesland" ? compareRegion.name : "Region B"
-          }
+          primaryLabel={getPrimaryLabel()}
+          comparisonLabel={getComparisonLabel()}
         />
       </div>
     </section>
@@ -66,6 +86,7 @@ interface ComparisonTableProps {
   comparisonData: StatsScopeDTO | undefined;
   isLoading: boolean;
   isError: boolean;
+  primaryLabel: string;
   comparisonLabel: string;
 }
 
@@ -74,6 +95,7 @@ function ComparisonTable({
   comparisonData,
   isLoading,
   isError,
+  primaryLabel,
   comparisonLabel,
 }: ComparisonTableProps) {
   const metrics = [
@@ -120,7 +142,7 @@ function ComparisonTable({
             <th className="py-2 pr-3 text-left font-semibold text-foreground">
               Metric
             </th>
-            <th className="py-2 px-3 text-right font-semibold">🔴 Region A</th>
+            <th className="py-2 px-3 text-right font-semibold">🔴 {primaryLabel}</th>
             <th className="py-2 px-3 text-right font-semibold">🟣 {comparisonLabel}</th>
           </tr>
         </thead>
@@ -162,7 +184,7 @@ function ComparisonTable({
         <h4 className="mb-3 text-sm font-semibold text-foreground">Top Diagnoses</h4>
         <div className="space-y-3">
           <div>
-            <div className="mb-2 text-xs font-medium text-foreground">🔴 Region A</div>
+            <div className="mb-2 text-xs font-medium text-foreground">🔴 {primaryLabel}</div>
             <table className="w-full border-collapse text-sm">
               <tbody>
                 {primaryData.top_diagnoses.map((item) => (
@@ -227,7 +249,7 @@ function ComparisonTable({
         </h4>
         <div className="space-y-3">
           <div>
-            <div className="mb-2 text-xs font-medium text-foreground">🔴 Region A</div>
+            <div className="mb-2 text-xs font-medium text-foreground">🔴 {primaryLabel}</div>
             <table className="w-full border-collapse text-sm">
               <tbody>
                 {primaryData.top_procedures.map((item) => (

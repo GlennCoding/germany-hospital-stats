@@ -79,16 +79,19 @@ export function Sidebar() {
   const clearPin = useFilterStore((state) => state.clearPin);
   const setSelectedICD = useFilterStore((state) => state.setSelectedICD);
   const setSelectedOPS = useFilterStore((state) => state.setSelectedOPS);
+  const disableComparison = useFilterStore((state) => state.disableComparison);
 
   function handleSelect(item: NavItem) {
     setActiveSidebarPanel(item.panel);
 
     if (item.panel !== "bundesland") {
       selectBundesland(null);
+      disableComparison();
     }
 
     if (item.panel !== "customRegion") {
       clearPin();
+      disableComparison();
     }
 
     if (item.panel !== "icdSearch") {
