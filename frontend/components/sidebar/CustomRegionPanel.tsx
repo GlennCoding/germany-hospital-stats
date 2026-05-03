@@ -229,7 +229,11 @@ export function CustomRegionPanel() {
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
-                  variant={comparisonEnabled && comparisonType === "customRegion" ? "default" : "outline"}
+                  variant={
+                    comparisonEnabled && comparisonType === "customRegion"
+                      ? "default"
+                      : "outline"
+                  }
                   className="w-full"
                   onClick={handleCompareRegionClick}
                 >
@@ -237,7 +241,11 @@ export function CustomRegionPanel() {
                 </Button>
                 <Button
                   type="button"
-                  variant={comparisonEnabled && comparisonType === "bundesland" ? "default" : "outline"}
+                  variant={
+                    comparisonEnabled && comparisonType === "bundesland"
+                      ? "default"
+                      : "outline"
+                  }
                   className="w-full"
                   onClick={handleCompareStateClick}
                 >
