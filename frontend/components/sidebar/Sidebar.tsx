@@ -74,6 +74,8 @@ export function Sidebar() {
   const setActiveSidebarPanel = useFilterStore(
     (state) => state.setActiveSidebarPanel,
   );
+  const year = useFilterStore((state) => state.year);
+  const setYear = useFilterStore((state) => state.setYear);
   const setRegionMode = useFilterStore((state) => state.setRegionMode);
   const selectBundesland = useFilterStore((state) => state.selectBundesland);
   const clearPin = useFilterStore((state) => state.clearPin);
@@ -123,7 +125,7 @@ export function Sidebar() {
       </div>
 
       <nav className="border-b px-4 py-4">
-        <div className="[@media(min-height:1600px)]:hidden">
+        <div className="[@media(min-height:1600px)]:hidden space-y-3">
           <Select
             value={activeSidebarPanel}
             onValueChange={(panel) => {
@@ -143,6 +145,18 @@ export function Sidebar() {
                     {item.icon}
                     <span>{item.label}</span>
                   </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={year.toString()} onValueChange={(y) => setYear(parseInt(y))}>
+            <SelectTrigger className="bg-background">
+              <SelectValue placeholder="Select a Year" />
+            </SelectTrigger>
+            <SelectContent>
+              {Array.from({ length: 17 }, (_, i) => 2008 + i).map((y) => (
+                <SelectItem key={y} value={y.toString()}>
+                  {y}
                 </SelectItem>
               ))}
             </SelectContent>
