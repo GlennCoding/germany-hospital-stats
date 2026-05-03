@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import type {
   CompareRegion,
+  ComparisonType,
   FilterState,
   RegionMode,
   SidebarPanel,
@@ -18,6 +19,7 @@ const initialState = {
   selectedICD: null,
   selectedOPS: null,
   comparisonEnabled: false,
+  comparisonType: null as ComparisonType,
   compareRegion: null as CompareRegion | null,
   mapFlyToTarget: null,
 };
@@ -42,10 +44,11 @@ export const useFilterStore = create<FilterState>((set) => ({
         nonce: (state.mapFlyToTarget?.nonce ?? 0) + 1,
       },
     })),
-  enableComparison: () => set({ comparisonEnabled: true, compareRegion: null }),
+  enableComparison: (type) => set({ comparisonEnabled: true, comparisonType: type, compareRegion: null }),
+  setComparisonType: (comparisonType) => set({ comparisonType }),
   setCompareRegion: (compareRegion) => set({ compareRegion }),
   disableComparison: () =>
-    set({ comparisonEnabled: false, compareRegion: null }),
+    set({ comparisonEnabled: false, comparisonType: null, compareRegion: null }),
   clearPin: () => set({ radiusPin: null }),
   resetFilters: () => set({ ...initialState }),
 }));
