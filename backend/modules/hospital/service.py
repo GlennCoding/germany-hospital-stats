@@ -33,12 +33,12 @@ class HospitalService:
     # Hospital
     # ------------------------------------------------------------------
 
-    async def get_hospital(self, hospital_id: int) -> HospitalDetailDTO:
+    async def get_hospital(self, hospital_id: int, year: Optional[int] = None) -> HospitalDetailDTO:
         hospital = await self.repo.get_by_id(hospital_id)
         if not hospital:
             raise HospitalNotFound(hospital_id)
-        top_icd_rows = await self.repo.get_top_icd(hospital_id)
-        top_ops_rows = await self.repo.get_top_ops(hospital_id)
+        top_icd_rows = await self.repo.get_top_icd(hospital_id, year=year)
+        top_ops_rows = await self.repo.get_top_ops(hospital_id, year=year)
         return HospitalDetailDTO(
             id=hospital.id,
             ik_number=hospital.ik_number,

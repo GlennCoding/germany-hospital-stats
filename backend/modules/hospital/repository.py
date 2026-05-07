@@ -154,6 +154,7 @@ class HospitalRepository:
     # Geo
     # ------------------------------------------------------------------
 
+# unused
     async def get_nearest(
         self,
         lat: float,
@@ -187,19 +188,20 @@ class HospitalRepository:
         rows = (await self.db.execute(q)).all()
         return [(r.Hospital_Year, r.ik_number, r.distance_m) for r in rows]
 
+# unused
     async def get_in_radius(
         self,
         lat: float,
         lon: float,
         radius_m: float,
         year: Optional[int],
-    ) -> list[tuple[Hospital_Year, int, float]]:
+    ) -> tuple[list[tuple[Hospital_Year, int, float]], int]:
         point = _point(lat, lon)
         q = (
             select(
                 Hospital_Year,
                 Hospital.ik_number,
-                ST_Distance(Hospital_Year.location, point).label("distance_m"), # distance in meters
+                ST_Distance(Hospital_Year.location, point).label("distance_m"), # distance in meters, not used in frontend currently
             )
             .join(Hospital, Hospital.id == Hospital_Year.hospital_id)
             .where(Hospital_Year.location.isnot(None))
@@ -223,12 +225,13 @@ class HospitalRepository:
     # Top ICD / OPS
     # ------------------------------------------------------------------
 
-    async def get_top_icd(self, hospital_id: int, limit: int = 3):
+    async def get_top_icd(self, hospital_id: int, year: Optional[int] = None, limit: int = 3):
         latest_year = (
             select(func.max(Hospital_Year.year))
             .where(Hospital_Year.hospital_id == hospital_id)
             .scalar_subquery()
         )
+        effective_year = year if year is not None else latest_year
         term_subq = (
             select(DiagnosisTerm.icd_id, func.min(DiagnosisTerm.term).label("term"))
             .group_by(DiagnosisTerm.icd_id)
@@ -245,14 +248,14 @@ class HospitalRepository:
                 Hospital_Year,
                 and_(
                     Hospital_Year.hospital_id == Department.hospital_id,
-                    Hospital_Year.year == latest_year,
+                    Hospital_Year.year == effective_year,
                 ),
             )
             .join(
                 Department_Year,
                 and_(
                     Department_Year.department_id == Department.id,
-                    Department_Year.year == latest_year,
+                    Department_Year.year == effective_year,
                 ),
             )
             .join(
@@ -270,12 +273,13 @@ class HospitalRepository:
         result = await self.db.execute(q)
         return result.all()
 
-    async def get_top_ops(self, hospital_id: int, limit: int = 3):
+    async def get_top_ops(self, hospital_id: int, year: Optional[int] = None, limit: int = 3):
         latest_year = (
             select(func.max(Hospital_Year.year))
             .where(Hospital_Year.hospital_id == hospital_id)
             .scalar_subquery()
         )
+        effective_year = year if year is not None else latest_year
         term_subq = (
             select(ProcedureTerm.procedure_id, func.min(ProcedureTerm.term).label("term"))
             .group_by(ProcedureTerm.procedure_id)
@@ -292,14 +296,14 @@ class HospitalRepository:
                 Hospital_Year,
                 and_(
                     Hospital_Year.hospital_id == Department.hospital_id,
-                    Hospital_Year.year == latest_year,
+                    Hospital_Year.year == effective_year,
                 ),
             )
             .join(
                 Department_Year,
                 and_(
                     Department_Year.department_id == Department.id,
-                    Department_Year.year == latest_year,
+                    Department_Year.year == effective_year,
                 ),
             )
             .join(

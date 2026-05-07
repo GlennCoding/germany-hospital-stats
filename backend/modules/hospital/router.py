@@ -81,9 +81,9 @@ async def get_in_radius(
 # ------------------------------------------------------------------
 
 @router.get("/{hospital_id}", response_model=HospitalDetailDTO, status_code=200)
-async def get_hospital(hospital_id: int, service: HospitalServiceDep):
+async def get_hospital(hospital_id: int, service: HospitalServiceDep, year: Optional[int] = None):
     """Single hospital by internal ID."""
-    return await service.get_hospital(hospital_id)
+    return await service.get_hospital(hospital_id, year=year)
 
 
 @router.get("/{hospital_id}/years", response_model=list[HospitalYearDTO], status_code=200)
